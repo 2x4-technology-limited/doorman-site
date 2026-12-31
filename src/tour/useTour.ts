@@ -149,6 +149,7 @@ export function useTour() {
     let measureFrame = 0
     let resizeFrame = 0
     let last = position()
+    let atFooterEnd = false
     let held = false
     let direction = 1
     function finishGesture() {
@@ -175,6 +176,8 @@ export function useTour() {
         return
       }
       const next = position()
+      atFooterEnd = next===END && scrollY>maxScroll()+1 &&
+        scrollY+document.documentElement.clientHeight>=document.documentElement.scrollHeight-1
       if (Math.abs(last-next)>.0001) direction = Math.sign(next-last)
       last = next
       if (!program.current) setProgress(last)
@@ -186,11 +189,19 @@ export function useTour() {
     function resize() {
       if (reading || resizeFrame) return
       const before = last
+      const keepFooter = atFooterEnd
       resizeFrame = requestAnimationFrame(()=>{
         resizeFrame=0
         // Keep the native scroll offset in sync even during a pause or a dwell.
         const progress = program.current?.progress ?? before
-        window.scrollTo({top:progress/END*maxScroll(),behavior:'instant'})
+        const limit = maxScroll()
+        // An End key or native scroll can already be in the footer while this
+        // frame is pending. Restoring only the chapter would hide it again.
+        let top = progress/END*limit
+        if (!program.current && progress===END) {
+          top = keepFooter ? document.documentElement.scrollHeight : Math.max(limit,scrollY)
+        }
+        window.scrollTo({top,behavior:'instant'})
         readPosition()
       })
     }

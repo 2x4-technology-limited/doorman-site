@@ -21,14 +21,14 @@ test('a single half-turn carries the phone through a solid edge to the reader',(
   const front=devicePose(0), edge=devicePose(.3), back=devicePose(.565)
   assert.equal(Math.abs(front.yaw),0)
   assert.ok(Math.abs(edge.yaw+90)<1e-8)
-  assert.ok(edge.depth>.5 && edge.depth<1)
+  assert.equal(edge.edge,1)
   assert.equal(back.yaw,-180)
   assert.equal(back.shape,1)
   assert.equal(back.travel,1)
   for(let i=1;i<=565;i++) {
     const current=devicePose(i/1000), last=devicePose((i-1)/1000)
     assert.ok(current.yaw<=last.yaw && last.yaw-current.yaw<1)
-    assert.ok(current.travel>=last.travel && current.depth>=last.depth && current.shape>=last.shape)
+    assert.ok(current.travel>=last.travel && current.shape>=last.shape)
   }
 })
 

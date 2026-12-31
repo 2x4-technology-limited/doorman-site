@@ -70,4 +70,4 @@ To update the backend, apply the template in the private Apps Script editor, kee
 
 The [Doorman wordmark](src/ui.tsx) uses Inter Black 3.019 outlines with a door inside the D. The closing screen and footer use the [JOHN CRM logo](src/assets/johncrm.svg) from [JOHN CRM](https://www.johncrm.com/).
 
-The [phone and card reader](src/tour/Device.tsx) share a single 3D body. The [tour timeline](src/tour/timeline.ts) controls its rotation and thickness, so scrolling backwards reverses the same motion.
+The [phone and card reader](src/tour/Device.tsx) share a single slim 3D body. The [tour timeline](src/tour/timeline.ts) controls its rotation and shape. The aluminum edge stays the same thickness as the phone throughout the turn.

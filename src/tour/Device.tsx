@@ -39,7 +39,7 @@ function Reader({t,p}:Props) {
   return (
     <div className="reader" style={{'--punch':punch, '--pulse':pulse} as Vars}>
       <div className="reader-face">
-        <div className="reader-caption"><Wordmark/><Wifi/></div>
+        <Wifi className="reader-signal"/>
         {p<.57 && <div className="turning-time">09:00</div>}
         <div className="display">
           <span>{t('mon')}</span>
@@ -54,7 +54,6 @@ function Reader({t,p}:Props) {
           <Check style={{opacity:punch,transform:'scale('+(punch*.55+.45)+')'}}/>
           <div className="halo"/><div className="halo halo-inner"/>
         </div>
-        <div className="vents"/>
       </div>
     </div>
   )
@@ -69,11 +68,10 @@ const Enclosure = memo(function Enclosure() {
   return <>
     <div className="rail rail-side power-side">
       <i className="side-button"/><i className="side-pin"/>
-      <span className="heat-vents">{Array.from({length:5},(_,i)=><i key={i}/>)}</span>
     </div>
     <div className="rail rail-side volume-side"><i className="side-button"/><i className="side-button"/></div>
     <div className="rail rail-end rail-top"/>
-    <div className="rail rail-end rail-base"><i className="socket"/><i className="speaker"/></div>
+    <div className="rail rail-end rail-base"><i className="socket"/></div>
     {['ne','se','sw','nw'].map((corner,index)=>
       <div key={corner} className={'bend '+corner}>
         {Array.from({length:slices},(_,i)=>{
@@ -95,12 +93,13 @@ const Enclosure = memo(function Enclosure() {
 
 export function Device({p,t}:Props) {
   const [entering] = useState(()=>p===0 && (!location.hash || location.hash==='#home'))
-  const {yaw,pitch,roll,travel,shape,depth,lift,scale,edge,leave}=devicePose(p)
+  const {yaw,pitch,roll,travel,shape,lift,scale,edge,leave}=devicePose(p)
   const style:Vars={
-    '--travel':travel,'--morph':shape,'--depth':depth,'--edge-view':edge,
+    '--travel':travel,'--morph':shape,'--edge-view':edge,
     '--yaw':yaw+'deg','--pitch':pitch+'deg','--roll':roll+'deg',
     '--reflection':(12+travel*73)+'%',
-    '--shadow-width':Math.abs(Math.cos(yaw*Math.PI/180))+.18*edge,
+    '--intro-offset':1-span(p,0,.26),
+    '--shadow-width':Math.abs(Math.cos(yaw*Math.PI/180))+.095*edge,
     '--glass':span(p,.035,.21)*(1-span(p,.355,.55)),
     opacity:1-span(p,1.1,1.32),
     transform:'translate(-50%, -50%) translate3d('+(-20*leave)+'em,'+(5*leave-lift)+'em,0) scale('+scale+')',

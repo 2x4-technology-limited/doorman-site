@@ -1,14 +1,18 @@
 @media (max-aspect-ratio: 5/4), (max-width:750px) and (orientation:portrait) {
   .scene-model {
     font-size:min(2.57vw,1.33dvh,16px);
-    --reader-dx:-3.75em; --reader-dy:-3.35em;
+    --reader-dx:-3.75em; --reader-dy:-5em;
     --sheet-x:50%; --sheet-y:calc(var(--middle) + 1.7em * var(--review));
     --sheet-w:34em; --sheet-h:34em; --num-size:1.82em; --time-dx:11.94em;
     --time-y:calc(var(--sheet-y) - 5.7225em);
     --pay-dy:-1em; --pay-dx:.24em; --receipt-width:34em;
   }
-  .pass { top:calc(var(--middle) + 9.45em); left:calc(50% + 3.25em); }
-  .staff-card { font-size:.805em; }
+  /* Pull the pass clear of the confirmation tick after it touches the reader. */
+  .pass {
+    top:calc(var(--middle) + 9.45em + 1.8em * var(--release));
+    left:calc(50% + 3.25em + .7em * var(--release));
+  }
+  .staff-card { font-size:.78em; }
   .approval-window { width:36.45em; height:41.13em; }
   .review-frame .frame-bar, .review-frame .sidebar { display:none; }
   .review-head { height:4.95em; padding:0 1.6em; }

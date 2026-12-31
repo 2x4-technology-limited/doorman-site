@@ -9,7 +9,7 @@ function go(page:Page,chapter='home') {
 }
 
 for(const [width,height] of [[1280,720],[390,844]]) {
-  test('the phone keeps a solid side through the turn at '+width+'×'+height,async({page})=>{
+  test('the reader keeps the slim phone edge through the turn at '+width+'×'+height,async({page})=>{
     await page.setViewportSize({width,height})
     await go(page)
     const mid=await page.locator('.runway').evaluate(async runway=>{
@@ -17,6 +17,8 @@ for(const [width,height] of [[1280,720],[390,844]]) {
       const body=runway.querySelector<HTMLElement>('.device')!
       const chassis=body.querySelector<HTMLElement>('.chassis')!
       const side=body.querySelector<HTMLElement>('.power-side')!
+      const phoneEdge=side.offsetWidth
+      const ratio=phoneEdge/body.offsetWidth
       window.scrollTo(0,(runway.offsetHeight-innerHeight)*.3/6)
       for(let i=0;i<8;i++) {
         await frame()
@@ -24,18 +26,24 @@ for(const [width,height] of [[1280,720],[390,844]]) {
       }
       const edge={
         yaw:parseFloat(body.style.getPropertyValue('--yaw')),opacity:getComputedStyle(body).opacity,
-        style:getComputedStyle(chassis).transformStyle,depth:side.offsetWidth/body.offsetWidth,
+        style:getComputedStyle(chassis).transformStyle,phoneEdge,ratio,turnEdge:side.offsetWidth,
         faces:chassis.querySelectorAll(':scope > .panel').length,
       }
       window.scrollTo(0,(runway.offsetHeight-innerHeight)/6)
       await frame()
       await frame()
-      return {...edge, sameBody:chassis.isConnected && !!chassis.querySelector('.reader-face')}
+      return {...edge, readerEdge:side.offsetWidth,sameBody:chassis.isConnected && !!chassis.querySelector('.reader-face')}
     })
     expect(Math.abs(mid.yaw+90)).toBeLessThan(1.5)
-    expect(mid.depth).toBeGreaterThan(.15)
+    expect(mid.ratio).toBeGreaterThan(.085)
+    expect(mid.ratio).toBeLessThan(.11)
+    expect(mid.turnEdge).toBe(mid.phoneEdge)
+    expect(mid.readerEdge).toBe(mid.phoneEdge)
     expect(mid).toMatchObject({style:'preserve-3d',opacity:'1',faces:2,sameBody:true})
     await expect(page.locator('.shared-time')).toHaveText('09:00')
+    await expect(page.locator('.reader .wordmark, .reader .vents')).toHaveCount(0)
+    await expect(page.locator('.reader-signal')).toBeVisible()
+    await expect(page.locator('.staff-card .wordmark')).toBeVisible()
   })
 }
 
@@ -213,6 +221,11 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1280,720]
       await go(page,hash)
       await expect(page.locator(selector)).toBeInViewport({ratio:.99})
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
+      if(hash==='clock-in' && width<=height) {
+        const tick=await page.locator('.reader-pad .lucide-check').boundingBox()
+        const card=await page.locator('.staff-card').boundingBox()
+        expect(tick!.y+tick!.height/2).toBeLessThan(card!.y)
+      }
       if(hash==='timesheet') {
         const positions=await page.locator('.shared-time span,.time-columns strong,.minutes strong')
           .evaluateAll(items=>items.map(item=>{const r=item.getBoundingClientRect();return r.y+r.height/2}))

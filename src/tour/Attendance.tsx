@@ -23,7 +23,7 @@ const Badge = memo(function Badge({t}:{t:Translate}) {
 
 export function StaffPass({p,t}:StepProps) {
   return <div className="pass" style={{
-      '--glint':span(p,.52,.93),
+      '--glint':span(p,.52,.93),'--release':span(p,.735,1),
       opacity:envelope(p,.37,.52,1.07,1.3),
       transform:'translate(-50%,-50%) perspective(100em) translate3d('+
         pose(p,[.35,48],[.53,15],[.735,-5.5],[1,0],[1.54,-18])+'em,'+

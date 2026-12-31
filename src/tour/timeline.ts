@@ -36,7 +36,7 @@ export const track = [
 ] as const
 
 // Keep the phone and scanner on opposite faces of one solid, reversible turn.
-// Ease the rotation through the side view to give the widening rim time to read.
+// Ease the rotation through the side view so the slim aluminum edge catches the light.
 export function devicePose(p:number) {
   const arc = span(p,.035,.565)
   const turn = arc + .047 * Math.sin(2*Math.PI*arc)
@@ -47,7 +47,6 @@ export function devicePose(p:number) {
     yaw, pitch:edge*9, roll:edge*-9.5,
     travel:span(p,0,.562),
     shape:span(p,.3,.548),
-    depth:span(p,.108,.451),
     lift:edge*2.4,
     scale:1+edge*.055+pose(p,[.565,0],[.72,-.02],[.88,.008],[1,0],[1.55,-.22]),
     leave,edge,

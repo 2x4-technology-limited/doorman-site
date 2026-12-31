@@ -121,7 +121,12 @@
     to { transform:none; }
   }
   @keyframes phone-entry {
-    from { transform:perspective(100em) translate3d(10%,16%,0) rotateY(10deg) rotateZ(4deg); }
+    /* A fast scroll or direct chapter jump can outrun the opening animation. */
+    from {
+      transform:perspective(100em)
+        translate3d(calc(10% * var(--intro-offset)),calc(16% * var(--intro-offset)),0)
+        rotateY(calc(10deg * var(--intro-offset))) rotateZ(calc(4deg * var(--intro-offset)));
+    }
     to { transform:none; }
   }
   @keyframes lift-title { from { transform:translateY(.44em); } }
