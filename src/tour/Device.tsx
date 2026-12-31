@@ -3,7 +3,7 @@ import {
   ArrowUpRight, BatteryFull, Bell, CalendarDays, Check, ChevronDown, CircleCheck,
   FileCheck2, Home, Nfc, Signal, UserRound, Wifi,
 } from 'lucide-react'
-import {Portrait,Wordmark} from '../ui'
+import {Portrait,Wordmark,employeeName} from '../ui'
 import type {Translate} from '../locale'
 import type {Vars} from './Attendance'
 import {devicePose,span} from './timeline'
@@ -16,7 +16,7 @@ const Phone = memo(function Phone({t}:{t:Translate}) {
     <div className="phone-screen">
       <div className="notch-bar"><b>9:00</b><i/><span><Signal/><Wifi/><BatteryFull/></span></div>
       <div className="mobile-brand"><Wordmark/><Bell/></div>
-      <div className="profile"><Portrait/><span><strong>Chloe Chan</strong><small>{t('role')}</small></span><ChevronDown/></div>
+      <div className="profile"><Portrait/><span><strong>{employeeName}</strong><small>{t('role')}</small></span><ChevronDown/></div>
       <div className="phone-body">
         <div className="phone-clock">
           <svg viewBox="0 0 180 180">

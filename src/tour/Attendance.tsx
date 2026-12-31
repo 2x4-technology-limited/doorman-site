@@ -2,7 +2,7 @@ import {memo, type CSSProperties} from 'react'
 import {CalendarDays, Check, ChevronDown, Clock3, Nfc, Hourglass,
   MousePointer2, ScanLine, X} from 'lucide-react'
 import type {Translate} from '../locale'
-import {FrameBar, Employee, Portrait, Wordmark} from '../ui'
+import {FrameBar, Employee, Portrait, Wordmark, employeeName} from '../ui'
 import {Sidebar} from './Hero'
 import {envelope, pose, span} from './timeline'
 import './attendance.css'
@@ -12,12 +12,33 @@ export type Vars = CSSProperties & {[key:`--${string}`]:string|number}
 
 const Badge = memo(function Badge({t}:{t:Translate}) {
   return <div className="staff-card">
-    <div className="card-top"><Wordmark/><span>{t('id')}</span></div>
+    <svg className="card-foil" viewBox="0 0 320 202" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pass-foil" gradientUnits="userSpaceOnUse" x1="185" y1="203" x2="318" y2="81">
+          <stop stopColor="#6096ef"/>
+          <stop offset=".32" stopColor="#96f7fa"/>
+          <stop offset=".52" stopColor="#7df4c8"/>
+          <stop offset=".8" stopColor="#60d8ff"/>
+          <stop offset="1" stopColor="#cebaff"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#pass-foil)" strokeWidth=".92">
+        {Array.from({length:26},(_,i)=>
+          <path key={i} d={`M${25+5*i} 228 C${155+6*i} ${117+6*i} ${300-2*i} ${280-8*i} 335 ${155-6*i}`}/>)}
+      </g>
+    </svg>
+    <div className="card-top"><Wordmark/><span>{t('id')}<Nfc/></span></div>
     <div className="card-id">
       <Portrait/>
-      <div><strong>Chloe Chan</strong><span>{t('role')}</span><small>DM 0024</small></div>
+      <strong>{employeeName}</strong>
     </div>
-    <div className="barcode"/><Nfc/><i className="badge-glint"/>
+    <div className="card-serial">
+      <svg viewBox="0 0 84 16" aria-hidden="true">
+        <path d="M0 8H84" stroke="currentColor" strokeWidth="16" strokeDasharray="1 2 2 1 3 2 1 1 2 3 1 2 1 1 3 1 1 2"/>
+      </svg>
+      <span>DM 0024</span>
+    </div>
+    <i className="badge-glint"/>
   </div>
 })
 

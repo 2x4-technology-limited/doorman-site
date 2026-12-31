@@ -28,14 +28,10 @@ export function App() {
     if (reading) tour.go(1)
     else tour.play()
   }
-  function replay() {
-    tour.go(0,true)
-    if (!reading) tour.play()
-  }
   const scene = (position:number) => <>
     {position<.58 && <Hero p={position} t={t} start={start} reading={reading}/>}
     {position<5.97 && <Scenes p={position} t={t}/>}
-    {position>5.36 && <Waitlist p={position} t={t} form={form} replay={replay}/>}
+    {position>5.36 && <Waitlist p={position} t={t} form={form}/>}
   </>
   return <div className={'site'+(dark?' dark':'')+(changing?' changing-theme':'')+(reading?' reading':'')} data-playback={playback} data-chapter={chapter}>
     <Header t={t} tour={tour} language={language} change={value=>{saveLanguage(value);setLanguage(value)}}/>

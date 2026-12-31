@@ -19,37 +19,42 @@
   top:calc(var(--middle) + 5.62em); left:calc(50% + 11.75em); z-index:3;
 }
 .staff-card {
-  position:relative; width:32em; height:20.15em; border-radius:1.29em;
-  background:linear-gradient(155deg,#fffefa,#fdfcf7 47%,#f5f6f2 93%); color:#173039;
-  box-shadow:inset 0 0 0 .074em #fff,0 .1em .06em #b8beba,0 .25em .1em #deded8,
-    0 2.5em 3.8em -1.6em #09151857,0 .96em 1.75em -.94em #13222742,0 0 0 .05em #4656521a;
-  overflow:hidden; padding:1.9em 2.14em;
+  position:relative; isolation:isolate; overflow:hidden; width:32em; height:20.15em;
+  display:flex; flex-direction:column; justify-content:space-between; padding:1.76em 2.12em 2em;
+  border-radius:1.38em; color:#f7fcff;
+  background:
+    radial-gradient(ellipse at 97% 105%,#1f787e,transparent 44%),
+    linear-gradient(130deg,#365868,#132d39 33%,#091923 68%,#1f374d);
+  box-shadow:inset 0 .1em .16em #ffffff4a,0 .12em .06em #75949d,0 .26em .06em #132832,
+    0 2.5em 3.8em -1.6em #09151870,0 .96em 1.75em -.94em #13222761;
 }
-.staff-card::before {
-  content:''; position:absolute; bottom:0; left:0; width:100%; height:.69em; background:#236d81;
+.card-foil {
+  position:absolute; inset:0; width:100%; height:100%; z-index:-1;
+  mask-image:linear-gradient(115deg,transparent 54%,#000 81%);
 }
 .staff-card::after {
-  content:''; position:absolute; top:-12em; right:-12em; width:24em; height:24em;
-  background:repeating-radial-gradient(ellipse closest-side,transparent 0 .53em,#46879714 .55em .62em);
+  content:''; position:absolute; inset:0; border-radius:inherit; padding:.12em;
+  background:linear-gradient(125deg,#e0faff,#7ab5c6 18%,#e3ecff 31%,#578195 53%,#a5ffe3 79%,#7f92ae);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
 }
 .badge-glint {
   position:absolute; inset:-100% -12%;
-  background:linear-gradient(90deg,transparent, #fff4 35%, #fff8 43%,#fff1 54%,transparent 58%);
+  background:linear-gradient(90deg,transparent 21%,#a5dfff10 35%,#dcfffb40 43%,#bcaaff12 53%,transparent 64%);
   transform:translateX(calc(-90% + 196% * var(--glint))) rotate(22deg);
 }
-.card-top,.card-id { display:flex; align-items:center; justify-content:space-between; }
-.card-top .wordmark { font-size:2em; }
-.card-top>span:last-child { font-weight:550; color:#397081; font-size:1.16em; letter-spacing:.04em; }
-.card-id { justify-content:flex-start; gap:1.78em; margin-top:2.07em; }
-.card-id .portrait { width:8.3em; height:8.78em; border-radius:.74em; }
-.card-id strong { display:block; font-size:2.38em; letter-spacing:-.052em; font-weight:565; }
-.card-id span { display:block; margin-top:.29em; color:#68777c; font-size:1.38em; }
-.card-id small { display:block; margin-top:1em; font-size:1.05em; font-weight:580; letter-spacing:.09em; }
-.barcode {
-  width:14em; height:1.57em; margin-top:1.55em;
-  background:repeating-linear-gradient(90deg,currentColor 0 .08em,transparent .1em .23em,currentColor .23em .42em,transparent .42em .5em,currentColor .5em .63em,transparent .63em .79em,currentColor .79em .9em,transparent .9em .96em,currentColor .96em 1.31em,transparent 1.32em 1.48em);
+.card-top,.card-top span,.card-id,.card-serial { display:flex; align-items:center; gap:1.8em; }
+.card-top { justify-content:space-between; }
+.card-top .wordmark { font-size:2em; filter:brightness(0) invert(1); }
+.card-top span {
+  gap:.8em; text-transform:uppercase; font-size:1.08em; font-weight:560; letter-spacing:.12em; color:#cdf6f2;
 }
-.staff-card>svg { width:2.4em; height:2.4em; position:absolute; right:2.1em; bottom:1.9em; color:#396978; stroke-width:1.65; }
+.card-top svg { width:2.34em; height:2.34em; stroke-width:1.7; }
+.card-id .portrait { width:8.3em; height:8.3em; border-radius:1em; }
+.card-id strong { font-size:2.78em; letter-spacing:-.048em; font-weight:400; }
+.card-serial { color:#c6e9ee; }
+.card-serial svg { width:8.3em; }
+.card-serial span { font-size:1.12em; font-weight:550; letter-spacing:.15em; }
 .shared-time {
   z-index:2; transform:translate(-50%,-50%);
   left:calc((50% + var(--reader-dx)) * (1 - var(--to-sheet)) + (var(--sheet-x) - var(--time-dx)) * var(--to-sheet));

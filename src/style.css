@@ -48,14 +48,14 @@ svg { display:block; flex-shrink:0; }
 .site.changing-theme { --nav-ink:var(--brand); }
 .wordmark { display:block; height:.734em; width:auto; flex:none; }
 .john-logo { display:block; width:auto; height:20px; }
-.portrait { width:3em; height:3em; border-radius:50%; display:block; object-fit:cover; background:#e5d4b9; }
+.portrait { width:3em; height:3em; border-radius:50%; display:block; object-fit:cover; background:#c4d3e2; }
 /* JOHN CRM actions keep the target still. Only directional arrows travel. */
 @property --hover-fill {
   syntax:'<percentage>';
   initial-value:0%;
   inherits:false;
 }
-.solid,.start,.replay {
+.solid,.start {
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   border-radius:8px; font-size:var(--action-font); font-weight:500; line-height:1.5;
   letter-spacing:normal; color:var(--blue); text-decoration:none; text-align:center;
@@ -71,13 +71,13 @@ svg { display:block; flex-shrink:0; }
 .dark .topbar .solid { --hover-tint:var(--light); }
 .solid:disabled { opacity:.65; }
 .solid svg { height:17px; width:17px; }
-.start svg,.replay svg { width:16px; height:16px; stroke-width:1.7; }
+.start svg { width:16px; height:16px; stroke-width:1.7; }
 @media (max-width:899px) {
   .site { --action-height:48px; --action-font:12px; --action-pad:17px; }
 }
 @media (hover:hover) {
   .solid:not(:disabled):hover,.advance:hover { --hover-fill:100%; }
-  .start:hover,.replay:hover { color:var(--deep); }
+  .start:hover { color:var(--deep); }
   .tour-buttons .back-step:hover { color:var(--brand); }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -124,8 +124,12 @@ svg { display:block; flex-shrink:0; }
 .drop-items button:not(.solid) { display:flex; align-items:center; gap:13px; width:100%; min-height:43px; padding:9px 13px; border-radius:7px; font-size:14px; font-weight:460; }
 .drop-items button:not(.solid):hover, .drop-items button[aria-pressed=true] { color:#15566b; background:#eaf1f1; }
 .drop-items svg { width:17px; height:17px; stroke-width:1.76; }
-.drop-language .drop-items { left:auto; right:-15px; min-width:155px; }
+.drop-language .drop-items {
+  left:auto; right:-15px; min-width:184px; padding:10px;
+  display:flex; flex-direction:column; gap:6px;
+}
 .drop-language .drop-items button { justify-content:space-between; }
+.drop-items button[aria-pressed=false]:hover { background:#f2f3ef; color:var(--ink); }
 .drop-mobile { display:none; }
 dialog {
   background:var(--light); color:var(--ink); padding:0; border:0; border-radius:18px;
@@ -221,9 +225,8 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
   font-size:16px; background:transparent; color:var(--ink);
 }
 .email-row input::placeholder { color:var(--gray); }
-.email-row:has(input:focus), .email-row input:focus { border-color:var(--blue); }
+.email-row:has(input:focus), .email-row input:focus { border-color:#666; }
 .email-row:has(input[aria-invalid=true]), .email-row input[aria-invalid=true] { border-color:#ad5737; }
-.email-row:has(input:focus) { box-shadow:0 0 0 3px #216d891a; }
 #signup-error, .success p { font-size:13px; color:#617076; line-height:1.5; margin:12px 0 0; text-wrap:balance; }
 #signup-error { color:#a2392a; font-size:14px; }
 .success { animation:open .42s var(--ease); }
@@ -231,7 +234,6 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
 .success svg { width:42px; height:42px; padding:9px; background:#dceee9; border-radius:50%; }
 .spin { animation:spin 1.1s linear infinite; }
 @keyframes spin { to {transform:rotate(360deg)} }
-.replay { margin-top:clamp(14px,2.6dvh,24px); min-height:44px; }
 
 /* Keep the footer in the document flow. Small screens can scroll past the tour. */
 .site-footer { position:relative; background:var(--cream); }
@@ -262,8 +264,7 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
   .site { --topbar:72px; --footer-peek:0px; }
   .brand .wordmark { height:20px; }
 }
-/* Reveal whole rows of the stacked footer at the final stop. The remainder
-   scrolls normally, leaving the replay and chapter controls separate. */
+/* Reveal whole rows of the stacked footer at the final stop. The remainder scrolls normally. */
 @media(max-width:767px) and (min-height:700px) {
   .site { --footer-peek:92px; }
 }
@@ -284,8 +285,8 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
     position:fixed; left:auto; right:5%; top:var(--topbar); width:min(90%,390px);
     padding:12px; max-height:calc(94dvh - var(--topbar)); overflow:auto; overscroll-behavior:contain;
   }
-  .drop-mobile .languages { display:flex; gap:3px; padding-bottom:9px; border-bottom:1px solid #e2e5e2; margin-bottom:7px; }
-  .languages button { justify-content:center; font-size:13px; padding-inline:5px; white-space:nowrap; }
+  .drop-mobile .languages { display:flex; gap:6px; padding-bottom:12px; border-bottom:1px solid #e2e5e2; margin-bottom:7px; }
+  .drop-mobile .languages button { justify-content:center; font-size:13px; padding-inline:5px; white-space:nowrap; }
   .languages svg { display:none; }
   .menu-group { border-block:1px solid #e2e5e2; margin-block:7px; padding-block:7px; }
   .drop-mobile .solid { width:100%; margin-top:8px; }
@@ -312,7 +313,7 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
   .launch { padding:0 7%; }
   .stage { --mark-height:clamp(22px,3dvh,30px); }
   .launch h2 { font-size:clamp(36px,10.8vw,56px); }
-  .email-row .solid,.replay { font-size:14px; }
+  .email-row .solid { font-size:14px; }
 }
 @media(max-width:540px) and (orientation:portrait) {
   .stage { --mark-start:max(var(--topbar) + 12px,(100% - var(--footer-peek)) / 2 - 154px); }
@@ -320,8 +321,6 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
   .email-row { flex-direction:column; gap:10px; padding:0; border:0; background:transparent; }
   .email-row input,.email-row .solid { width:100%; height:var(--action-height); flex:none; }
   .email-row input { background:var(--light); border:1px solid #c5ccca; }
-  .email-row:has(input:focus) { box-shadow:none; }
-  .email-row input:focus { box-shadow:0 0 0 3px #216d891a; }
   .success p { font-size:12px; }
   #signup-error { font-size:13px; }
 }
@@ -338,7 +337,6 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
   .launch-mark { margin-bottom:3.6dvh; }
   .launch h2 { font-size:9dvh; }
   .signup { margin-top:4.25dvh; }
-  .replay { margin-top:2.65dvh; min-height:32px; }
   #signup-error { margin-top:.64em; }
 }
 @media(max-height:400px) and (orientation:landscape) {

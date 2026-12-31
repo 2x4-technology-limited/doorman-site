@@ -1,5 +1,5 @@
 import {useRef,useState, type FormEvent} from 'react'
-import {ArrowRight,Check,LoaderCircle,RotateCcw} from 'lucide-react'
+import {ArrowRight,Check,LoaderCircle} from 'lucide-react'
 import {Wordmark} from './ui'
 import {signup} from './signup'
 import {span} from './tour/timeline'
@@ -29,8 +29,8 @@ export function useSignup() {
   return {email,status,edit,submit}
 }
 
-type Props = {t:Translate; p:number; form:ReturnType<typeof useSignup>; replay:()=>void}
-export function Waitlist({t,p,form,replay}:Props) {
+type Props = {t:Translate; p:number; form:ReturnType<typeof useSignup>}
+export function Waitlist({t,p,form}:Props) {
   const {email,status,edit,submit} = form
   const sending = status==='sending'
   const error = status==='failure' || status==='invalid'
@@ -63,7 +63,6 @@ export function Waitlist({t,p,form,replay}:Props) {
             {error && <p id="signup-error" role="alert">{t(status)}</p>}
           </form>}
       </div>
-      <button className="replay" onClick={replay}><RotateCcw/>{t('replay')}</button>
     </div>
   </section>
 }

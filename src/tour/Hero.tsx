@@ -5,7 +5,7 @@ import {
   History, Landmark, LayoutGrid, ListChecks, PanelLeft, Plus, ReceiptText, Search,
   SquareChartGantt, Timer, TreePalm, Users,
 } from 'lucide-react'
-import {Wordmark, Portrait, FrameBar} from '../ui'
+import {Wordmark, Portrait, FrameBar, employeeName} from '../ui'
 import type {Key, Translate} from '../locale'
 import {span} from './timeline'
 import './hero.css'
@@ -44,7 +44,7 @@ export const Sidebar = memo(function Sidebar({t,active}:{t:Translate; active:Key
 })
 
 const team = [
-  ['Chloe Chan', '', '09:00', 'onDuty', '#e4efed'],
+  [employeeName, '', '09:00', 'onDuty', '#e4efed'],
   ['Jason Wong','JW','08:58','onDuty','#dce9ee'],
   ['Anna Lee','AL','08:56','onDuty','#ede4d8'],
   ['Ryan Chan','RC','08:54','onDuty','#e1e9e0'],

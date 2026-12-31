@@ -68,7 +68,7 @@ To update the backend, apply the template in the private Apps Script editor, kee
 
 ## Assets
 
-[Inter](public/fonts/inter-OFL.txt) is served locally with its SIL Open Font License. Product illustrations use HTML, CSS, SVG and [Lucide](https://lucide.dev/). The portrait of Chloe is AI-generated for this preview.
+[Inter](public/fonts/inter-OFL.txt) is served locally with its SIL Open Font License. Product illustrations use HTML, CSS, SVG and [Lucide](https://lucide.dev/). The [portrait of John Doe](src/assets/john.webp) is AI-generated for this preview.
 
 The [Doorman wordmark](public/doorman.svg) uses custom SVG outlines with wide letter spacing. The header, product tour and waitlist share this file. The footer links to JOHN CRM using its [own logo](src/assets/johncrm.svg).
 

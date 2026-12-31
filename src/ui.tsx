@@ -1,5 +1,5 @@
 import {memo} from 'react'
-import chloe from './assets/chloe.webp'
+import john from './assets/john.webp'
 import johnCrm from './assets/johncrm.svg'
 import type {Translate} from './locale'
 
@@ -11,11 +11,13 @@ export const Wordmark = memo(function Wordmark() {
   return <img className="wordmark" src={import.meta.env.BASE_URL+'doorman.svg'} alt="Doorman" width="338" height="48" draggable="false"/>
 })
 
+export const employeeName = 'John Doe'
+
 export function Portrait() {
-  return <img src={chloe} alt="" width="480" height="480" decoding="async" draggable="false" className="portrait"/>
+  return <img src={john} alt="" width="480" height="480" decoding="async" draggable="false" className="portrait"/>
 }
 export function Employee({t}:{t:Translate}) {
-  return <div className="employee"><Portrait/><div><strong>Chloe Chan</strong><span>{t('role')}</span></div></div>
+  return <div className="employee"><Portrait/><div><strong>{employeeName}</strong><span>{t('role')}</span></div></div>
 }
 
 export function FrameBar({t}:{t:Translate}) {

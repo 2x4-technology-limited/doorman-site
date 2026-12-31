@@ -75,6 +75,7 @@ test('the waitlist shows the Doorman SVG without a byline or helper text and kee
   await expect(logo).toHaveAttribute('src',/\.svg$|^data:image\/svg\+xml/)
   await expect.poll(()=>logo.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await expect(launch.locator('.by-john, .john-logo, p')).toHaveCount(0)
+  await expect(launch.getByRole('button')).toHaveText(['Join the waitlist'])
   const footer=page.locator('.site-footer')
   await expect(footer.getByRole('link',{name:'JOHN CRM'})).toHaveAttribute('href','https://www.johncrm.com/')
   await expect(footer).toContainText('© 2027 2x4 Technology Limited')
@@ -95,33 +96,29 @@ test('the waitlist shows the Doorman SVG without a byline or helper text and kee
   }
 })
 
-test('the replay target clears the chapter controls even after a signup error',async({page})=>{
-  await page.route('https://script.google.com/**',route=>route.abort('failed'))
-  const checkGap=async()=>{
-    await expect(page.locator('.replay')).toBeInViewport({ratio:1})
-    const gap=await page.locator('.replay').evaluate(el=>{
-      const controls=document.querySelector('.chapter-links')!.getBoundingClientRect()
-      const replay=el.getBoundingClientRect()
-      if(innerWidth>innerHeight) {
-        const signup=document.querySelector('.signup')!.getBoundingClientRect()
-        return Math.min(controls.top-signup.bottom,replay.left-controls.right)
-      }
-      return controls.top-replay.bottom
-    })
-    expect.soft(gap,JSON.stringify(page.viewportSize())).toBeGreaterThanOrEqual(0)
-  }
-  for(const [width,height] of [[320,568],[568,320],[375,812],[390,844],[430,805],[600,820]]) {
+for(const [width,height] of [[320,568],[568,320],[375,812],[390,844],[430,805],[600,820]]) {
+  test('the waitlist form and errors clear the tour controls at '+width+'×'+height,async({page})=>{
+    await page.route('https://script.google.com/**',route=>route.abort('failed'))
     await page.setViewportSize({width,height})
     await go(page,'waitlist')
+    const signup=page.locator('.signup')
+    const checkGap=async()=>{
+      await expect(signup).toBeInViewport({ratio:1})
+      const gap=await signup.evaluate(el=>{
+        const chapters=document.querySelector('.chapter-nav')!.getBoundingClientRect()
+        const advance=document.querySelector('.advance')!.getBoundingClientRect()
+        return Math.min(chapters.top,advance.top)-el.getBoundingClientRect().bottom
+      })
+      expect(gap).toBeGreaterThanOrEqual(0)
+    }
     const field=page.getByRole('textbox')
-    await field.fill('')
     await checkGap()
     await field.fill('visitor@example.test')
     await field.press('Enter')
     await expect(page.getByRole('alert')).toContainText('couldn’t confirm')
     await checkGap()
-  }
-})
+  })
+}
 
 test('animation, pause, language, resume and manual control',async({page})=>{
   await go(page)
@@ -158,9 +155,10 @@ test('all seven chapters are keyboard accessible and retain the example',async({
   await expect(page.getByRole('heading',{name:'Coming soon.'})).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('textbox')).toBeFocused()
-  await button(page,'Replay tour').click()
-  await expect(button(page,'Pause tour')).toBeVisible()
-  await button(page,'Overview').click()
+  const home=page.locator('.advance')
+  await expect(home).toHaveAccessibleName('Doorman home')
+  await home.press('Enter')
+  await expect(page).toHaveURL(/#home$/)
   await expect(page.getByRole('heading',{level:1})).toBeVisible()
 })
 
