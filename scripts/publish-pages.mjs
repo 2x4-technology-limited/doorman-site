@@ -21,7 +21,7 @@ if(previous) {
   if(git(['rev-parse','FETCH_HEAD'])!==previous) throw Error('The publishing branch changed. Please retry.')
 }
 
-const allowed=/^(?:\.nojekyll|index\.html|social\.png|door\.svg|fonts\/inter(?:\.woff2|-OFL\.txt)|assets\/johncrm-[\w-]+\.svg|assets\/[\w.-]+\.(?:js|css|webp))$/
+const allowed=/^(?:CNAME|\.nojekyll|index\.html|social\.png|door\.svg|fonts\/inter(?:\.woff2|-OFL\.txt)|assets\/johncrm-[\w-]+\.svg|assets\/[\w.-]+\.(?:js|css|webp))$/
 function tree(prefix='') {
   const items=readdirSync('dist/'+prefix,{withFileTypes:true}).map(entry=>{
     const path=prefix+entry.name
@@ -35,8 +35,10 @@ function tree(prefix='') {
   return git(['mktree'],items.join('\n')+'\n')
 }
 const index=readFileSync('dist/index.html','utf8')
-if(!index.includes('/doorman-site/assets/') || !readdirSync('dist').includes('.nojekyll')) {
-  throw Error('Expected the project build and static Pages marker in dist/.')
+const domain=readFileSync('dist/CNAME','utf8').trim()
+if(domain!=='doorman.johncrm.com' || !index.includes('rel="canonical" href="https://'+domain+'/"') ||
+   !index.includes('src="./assets/') || !readdirSync('dist').includes('.nojekyll')) {
+  throw Error('Expected the custom domain, relative assets and static Pages marker in dist/.')
 }
 const snapshot=tree()
 if(previous&&snapshot===git(['rev-parse',previous+'^{tree}'])) {

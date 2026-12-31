@@ -1,6 +1,6 @@
 # Doorman by JOHN CRM
 
-[Open the website](https://2x4-technology-limited.github.io/doorman-site/) · [Join the waitlist](https://2x4-technology-limited.github.io/doorman-site/#waitlist)
+[Open the website](https://doorman.johncrm.com/) · [Join the waitlist](https://doorman.johncrm.com/#waitlist)
 
 A preview of Doorman attendance and payroll. Follow a fictional employee from clock-in to payday. The same 45 minutes of overtime appear on a timesheet, in a manager’s approval, in payroll and on a payslip. All employees and figures are illustrative.
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, including the project path `/doorman-site/`. To check the production build and browser behavior run
+Open the URL printed by Vite. To check the production build and browser behavior run
 
 ```sh
 npm test
@@ -51,6 +51,8 @@ npm run test:browser -- --browser=all
 ## Publishing
 
 GitHub Pages serves the root of the `gh-pages` branch over HTTPS. The source stays on `main`. The organization currently disables Actions for this repository, so the site uses a prebuilt static branch with a `.nojekyll` marker.
+
+Cloudflare DNS points `doorman.johncrm.com` to `2x4-technology-limited.github.io` with a DNS-only CNAME. GitHub Pages handles the certificate. Keep [public/CNAME](public/CNAME) in the build so each release preserves the custom domain.
 
 After pushing a reviewed change to `main`, run `npm run publish:pages` from a clean checkout. It runs the tests, builds the app and pushes an allowlisted set of files from `dist/` to `gh-pages`. This keeps the site's history and leaves the working branch and index alone. Check the public URL after GitHub finishes publishing.
 
