@@ -1,13 +1,13 @@
 import {memo, type CSSProperties} from 'react'
 import {
-  ArrowDown, ArrowUpRight, BadgeCheck, BatteryFull, Bell, CalendarDays, CalendarRange,
-  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock3, FileCheck2, FileText, Fingerprint,
-  History, Home, Landmark, LayoutGrid, ListChecks, PanelLeft, Plus, ReceiptText, Search, Signal,
-  SquareChartGantt, Timer, TreePalm, UserRound, Users, Wifi,
+  ArrowDown, BadgeCheck, Bell, CalendarDays, CalendarRange,
+  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock3, FileText, Fingerprint,
+  History, Landmark, LayoutGrid, ListChecks, PanelLeft, Plus, ReceiptText, Search,
+  SquareChartGantt, Timer, TreePalm, Users,
 } from 'lucide-react'
 import {Wordmark, Portrait, FrameBar} from '../ui'
 import type {Key, Translate} from '../locale'
-import {span, pose} from './timeline'
+import {span} from './timeline'
 import './hero.css'
 
 const functions = [
@@ -94,32 +94,9 @@ const Workspace = memo(function Workspace({t}:{t:Translate}) {
   </div>
 })
 
-const Phone = memo(function Phone({t}:{t:Translate}) {
-  return <div className="phone">
-    <div className="phone-screen">
-      <div className="notch-bar"><b>9:00</b><i/><span><Signal/><Wifi/><BatteryFull/></span></div>
-      <div className="mobile-brand"><Wordmark/><Bell/></div>
-      <div className="profile"><Portrait/><span><strong>Chloe Chan</strong><small>{t('role')}</small></span><ChevronDown/></div>
-      <div className="phone-body">
-        <div className="phone-clock">
-          <svg viewBox="0 0 180 180">
-            {Array.from({length:60},(_,i)=><line key={i} transform={'rotate('+i*6+' 90 90)'} x1="90" x2="90" y1="4" y2={i%5?'8':'13'} stroke={i%5?'#c9dbdf':'#6a9aa9'} strokeWidth={i%5?1.7:2.5} strokeLinecap="round"/>)}
-            <circle cx="90" cy="6" r="5" fill="#216d89"/>
-          </svg>
-          <strong>09:00</strong><span><CircleCheck/>{t('in')}</span>
-        </div>
-        <div className="phone-shift"><CalendarDays/><div><strong>{t('shift')}</strong><small>09:00 – 18:00</small></div><ArrowUpRight/></div>
-      </div>
-      <div className="phone-tabs"><Home/><CalendarDays/><FileCheck2/><UserRound/></div>
-      <div className="phone-handle"/>
-    </div>
-  </div>
-})
-
 export function Hero({p,t,start,reading=false}:{p:number; t:Translate; start:()=>void; reading?:boolean}) {
   const away = span(p,0,.51)
   const leaving = span(p,.1,.55)
-  const turn = span(p,.08,.38)
   const exit = (i:number):CSSProperties => {
     const phase = span(p,.02*i,.38+.05*i)
     return {opacity:1-phase,transform:'translate3d('+ (-phase*(10+i*3))+'vw,'+(-phase*3)+'vh,0)'}
@@ -135,10 +112,6 @@ export function Hero({p,t,start,reading=false}:{p:number; t:Translate; start:()=
       opacity:1-leaving,
       transform:'translate3d('+(away*26)+'vw,'+(-away*6)+'vh,0) perspective(1450px) rotateY('+(-13*away)+'deg) scale('+(1-.15*away)+')'
     }}><Workspace t={t}/></div>
-    <div className="phone-host" aria-hidden="true" style={{
-      '--travel':span(p,0,.5), opacity:1-span(p,.30,.38),
-      transform:'translate(-50%, -50%) perspective(1200px) rotateY('+(-92*turn)+'deg) rotateZ('+pose(p,[0,0],[.23,-6],[.38,0])+'deg)'
-    } as CSSProperties}><Phone t={t}/></div>
     {reading && <span className="sr-only">{t('preview')}</span>}
   </section>
 }

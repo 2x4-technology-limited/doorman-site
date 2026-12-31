@@ -1,6 +1,6 @@
 import {memo, type CSSProperties} from 'react'
-import {CalendarDays, Check, ChevronDown, CircleCheck, Clock3, Nfc, Hourglass,
-  MousePointer2, ScanLine, Wifi, X} from 'lucide-react'
+import {CalendarDays, Check, ChevronDown, Clock3, Nfc, Hourglass,
+  MousePointer2, ScanLine, X} from 'lucide-react'
 import type {Translate} from '../locale'
 import {FrameBar, Employee, Portrait, Wordmark} from '../ui'
 import {Sidebar} from './Hero'
@@ -21,39 +21,8 @@ const Badge = memo(function Badge({t}:{t:Translate}) {
   </div>
 })
 
-export function Reader({p,t}:StepProps) {
-  const reveal = span(p,.31,.57)
-  const punch = span(p,.73,.88)
-  const leave = span(p,1.05,1.4)
-  const pulse = span(p,.72,1.05)
-  return <>
-    <div className="reader" style={{
-      '--punch':punch, '--pulse':pulse,
-      opacity:envelope(p,.32,.4,1.1,1.32),
-      transform:'translate(-50%,-50%) perspective(95em) translate3d('+
-        (pose(p,[.3,13],[.55,0],[1.05,0],[1.5,-20]))+'em,'+
-        ((1-reveal)*-2+leave*5)+'em,0) rotateY('+((1-reveal)*89-leave*22)+'deg) scale('+
-        pose(p,[.3,.86],[.55,1],[.72,.98],[.88,1.008],[1,1],[1.55,.78])+')',
-    } as Vars}>
-      <div className="reader-face">
-        <div className="reader-caption"><Wordmark/><Wifi/></div>
-        <div className="display">
-          <span>{t('mon')}</span>
-          <div className="punch-label">
-            <span style={{opacity:1-punch}}>{t('tap')}</span>
-            <span style={{opacity:punch}}><CircleCheck/>{t('in')}</span>
-          </div>
-        </div>
-        <div className="reader-pad">
-          <div className="scan-arcs"><i/><i/><i/><i/></div>
-          <Nfc style={{opacity:1-punch}}/>
-          <Check style={{opacity:punch,transform:'scale('+(punch*.55+.45)+')'}}/>
-          <div className="halo"/><div className="halo halo-inner"/>
-        </div>
-        <div className="vents"/>
-      </div>
-    </div>
-    <div className="pass" style={{
+export function StaffPass({p,t}:StepProps) {
+  return <div className="pass" style={{
       '--glint':span(p,.52,.93),
       opacity:envelope(p,.37,.52,1.07,1.3),
       transform:'translate(-50%,-50%) perspective(100em) translate3d('+
@@ -63,7 +32,6 @@ export function Reader({p,t}:StepProps) {
         pose(p,[.4,23],[.74,-11],[1,-7],[1.51,0])+'deg) scale('+
         pose(p,[.42,1.1],[.73,.93],[1,1],[1.22,.8],[1.51,.18])+')',
     } as Vars}><Badge t={t}/></div>
-  </>
 }
 
 // Keep the exact same time on screen as the reader becomes the first timesheet entry.
@@ -141,7 +109,7 @@ export function Timesheet({p,t}:StepProps) {
       </div>
       <div className="approve-buttons">
         <span style={{opacity:1-approved}}><X/></span>
-        <strong style={{transform:'scale('+(1-.085*press)+')'}}><Check/>{t(approved>.55?'checked':'approve')}</strong>
+        <strong><Check/>{t(approved>.55?'checked':'approve')}</strong>
         <i style={{opacity:Math.sin(click*Math.PI),transform:'translate(-50%,-50%) scale('+(.22+click)+')'}}/>
         <MousePointer2 style={{opacity:envelope(p,2.44,2.61,2.82,3),transform:'translate('+
           (1-approach)*6+'em,'+(1-approach)*2+'em) scale('+(1-.16*press)+')'}}/>

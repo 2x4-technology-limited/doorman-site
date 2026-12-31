@@ -12,62 +12,8 @@
   --deep-shadow:0 2.6em 5em -2.3em #09161966,0 1.2em 1.8em -1.6em #0f1c2177,0 0 0 1px #202d3112;
   --card:#fffefa;
 }
-.reader, .pass, .timesheet, .approval-window, .shared-time, .minutes, .pay-sheet, .pay-shadow {
+.pass, .timesheet, .approval-window, .shared-time, .minutes, .pay-sheet, .pay-shadow {
   position:absolute; left:50%; top:var(--middle);
-}
-.reader {
-  left:calc(50% + var(--reader-dx)); top:calc(var(--middle) + var(--reader-dy));
-  width:25em; height:35.5em; padding:.36em; border-radius:2.9em;
-  background:linear-gradient(132deg,#737571,#141d1e 14%,#40484a 45%,#212c2f 69%,#020808);
-  box-shadow:0 2.9em 4.5em -1.8em #09181c66,0 1.28em 1.55em -.9em #12181b66,
-             0 .43em .04em #21282a,0 .18em 0 #607174,inset 0 0 .1em .08em #080d1077;
-}
-.reader-face {
-  border-radius:2.57em; height:100%; background:linear-gradient(115deg,#273135,#10191d 64%,#141e22);
-  position:relative; color:#fffefb; box-shadow:inset 0 0 0 .1em #101a1f,inset 0 .08em .35em #83989b;
-}
-.reader-face::before {
-  content:''; position:absolute; top:.29em; left:15%; right:15%; height:.17em;
-  border-radius:50%; background:rgb(142 240 191 / var(--punch)); box-shadow:0 .1em 1em rgb(69 241 186 / var(--punch));
-}
-.reader-caption { position:absolute; inset:0 2.23em auto; height:4.5em; display:flex; align-items:center; justify-content:space-between; }
-.reader-caption .wordmark { font-size:1.5em; color:#f5f6f4; }
-.reader-caption>svg { height:1.46em; width:1.46em; }
-.display {
-  position:absolute; top:4.5em; left:1.62em; right:1.62em; height:12.8em; text-align:center;
-  background:linear-gradient(122deg,#f9faf5,#ebf1ee); color:#24393d; overflow:hidden; border-radius:1.25em;
-  box-shadow:0 0 0 .24em #0d1518, inset 0 .08em .3em #16232450;
-}
-.display>span { display:block; font-size:1.18em; margin-top:1.25em; color:#50696c; }
-.punch-label { position:absolute; bottom:1.34em; left:0; right:0; height:1.67em; }
-.punch-label span {
-  position:absolute; inset:0; display:flex; justify-content:center; align-items:center; gap:.42em;
-  font-size:1.36em; font-weight:560; color:#20765b; letter-spacing:-.02em;
-}
-.punch-label span:first-child { color:#376775; }
-.punch-label svg { width:1.2em;height:1.2em; }
-.reader-pad {
-  position:absolute; left:50%; bottom:4.8em; transform:translateX(-50%);
-  width:8.6em; height:8.6em; display:grid; place-items:center;
-}
-.reader-pad svg { position:absolute; width:4.6em; height:4.6em; stroke-width:1.45; }
-.reader-pad svg:nth-of-type(2) { color:#86e3bc; stroke-width:2; }
-.scan-arcs { position:absolute; inset:0; color:color-mix(in srgb,#b4c3c3, #86e3bc calc(100% * var(--punch))); }
-.scan-arcs i {
-  position:absolute; width:1.85em; height:1.85em; border:.22em solid; border-style:solid none none solid;
-  border-top-left-radius:1.1em;
-}
-.scan-arcs i:nth-child(2) { right:0; transform:rotate(90deg); }
-.scan-arcs i:nth-child(3) { right:0; bottom:0; transform:rotate(180deg); }
-.scan-arcs i:last-child { bottom:0; transform:rotate(270deg); }
-.halo {
-  position:absolute; inset:-1em; border-radius:50%; border:.16em solid #92ffdd;
-  opacity:calc(var(--punch) * (1 - var(--pulse))); transform:scale(calc(.4 + 1.5 * var(--pulse)));
-}
-.halo-inner { inset:0; background:radial-gradient(transparent 50%,#4ee1bf66); }
-.vents {
-  position:absolute; width:5.5em; height:.45em; bottom:1.94em; left:50%; transform:translateX(-50%);
-  background:radial-gradient(closest-side,#070e11 85%,transparent) 0 0 / .78em .45em;
 }
 .pass {
   top:calc(var(--middle) + 5.62em); left:calc(50% + 11.75em); z-index:3;
@@ -185,7 +131,7 @@
 .time-confirm { color:#217358; opacity:calc(var(--out) * max(0,1 - var(--ready) * 2.4)); }
 .approve-buttons { position:absolute; top:calc(100% - 3.025em); right:3em; transform:translateY(-50%); opacity:max(0, var(--ready) * 2 - 1); gap:1.12em; }
 .approve-buttons>span, .approve-buttons>strong { font-size:1.35em; height:2.65em; justify-content:center; border-radius:.52em; }
-.approve-buttons>span { width:2.76em; border:1px solid #d4dada; background:white; }
+.approve-buttons>span { width:2.76em; background:#eef1f0; }
 .approve-buttons>strong {
   width:calc(8.67em + 3.6em * var(--is-approved)); background:color-mix(in srgb,#153e4a,#e3f2ea calc(100% * var(--is-approved)));
   color:color-mix(in srgb,white,#216b58 calc(100% * var(--is-approved))); font-weight:530;

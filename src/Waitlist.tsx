@@ -1,6 +1,6 @@
 import {useRef,useState, type FormEvent} from 'react'
 import {ArrowRight,Check,LoaderCircle,RotateCcw} from 'lucide-react'
-import {Wordmark} from './ui'
+import {JohnLogo,Wordmark} from './ui'
 import {signup} from './signup'
 import {span} from './tour/timeline'
 import type {Translate} from './locale'
@@ -38,7 +38,12 @@ export function Waitlist({t,p,form,replay}:Props) {
   const reveal = span(p,5.43,5.835)
   const show = span(p,5.62,5.97)
   return <section className="launch" inert={p<5.82} aria-labelledby="launch-title">
-    <div className="launch-mark" style={{clipPath:'inset(0 '+(100-100*reveal)+'% 0 0)'}}><Wordmark/></div>
+    <div className="launch-mark">
+      <div style={{clipPath:'inset(0 '+(100-100*reveal)+'% 0 0)'}}><Wordmark/></div>
+      <span lang="en" className="by-john" style={{opacity:rise,transform:'translateY('+(1-rise)*8+'px)'}}>
+        by <JohnLogo/>
+      </span>
+    </div>
     <div style={{opacity:rise,transform:'translateY('+(1-rise)*26+'px)'}}>
       <h2 id="launch-title" tabIndex={-1}>{t('coming')}</h2>
       <p>{t('invite')}</p>

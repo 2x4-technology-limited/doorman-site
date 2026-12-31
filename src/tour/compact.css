@@ -9,8 +9,6 @@
   }
   .pass { top:calc(var(--middle) + 9.45em); left:calc(50% + 3.25em); }
   .staff-card { font-size:.805em; }
-  .reader { width:23em; }
-  .reader-pad { bottom:5.8em; }
   .approval-window { width:36.45em; height:41.13em; }
   .review-frame .frame-bar, .review-frame .sidebar { display:none; }
   .review-head { height:4.95em; padding:0 1.6em; }

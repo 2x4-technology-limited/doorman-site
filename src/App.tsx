@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState} from 'react'
 import {chapters, initialLanguage, saveLanguage, translator} from './locale'
-import {Header, Controls} from './Controls'
+import {Header, Controls, Footer} from './Controls'
 import {Hero} from './tour/Hero'
 import {Scenes, darkness, stageColors} from './tour/Scenes'
 import {useTour} from './tour/useTour'
@@ -34,7 +34,7 @@ export function App() {
   }
   const scene = (position:number) => <>
     {position<.58 && <Hero p={position} t={t} start={start} reading={reading}/>}
-    {position>.3 && position<5.97 && <Scenes p={position} t={t}/>}
+    {position<5.97 && <Scenes p={position} t={t}/>}
     {position>5.36 && <Waitlist p={position} t={t} form={form} replay={replay}/>}
   </>
   return <div className={'site'+(dark?' dark':'')+(changing?' changing-theme':'')+(reading?' reading':'')} data-playback={playback} data-chapter={chapter}>
@@ -48,6 +48,7 @@ export function App() {
         <div className="stage" id="stage" style={stageColors(p)}>{scene(p)}</div>
       </main>}
     <Controls tour={tour} t={t}/>
+    <Footer t={t}/>
     <div role="status" className="sr-only" aria-live="polite" aria-atomic="true">
       {!reading && (chapter+1)+' / '+(END+1)+' '+t(chapters[chapter])}
     </div>

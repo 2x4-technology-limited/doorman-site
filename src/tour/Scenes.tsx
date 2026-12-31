@@ -1,7 +1,8 @@
 import {type Translate, scenes} from '../locale'
 import {span, envelope, clamp} from './timeline'
-import {Minutes, Reader, Timesheet, TimeStamp, type Vars} from './Attendance'
+import {Minutes, StaffPass, Timesheet, TimeStamp, type Vars} from './Attendance'
 import {Pay,ClosingStroke} from './Pay'
+import {Device} from './Device'
 import './compact.css'
 
 export function darkness(p:number) {
@@ -26,8 +27,9 @@ export function Scenes({p,t}:{p:number;t:Translate}) {
       </section>
     })}
     <div className="scene-model" aria-hidden="true" style={{'--review':span(p,2.1,2.67)} as Vars}>
-      {p<1.54 && <Reader t={t} p={p}/>}
-      {p<3.47 && <TimeStamp p={p}/>}
+      {p<1.33 && <Device t={t} p={p}/>}
+      {p>.37 && p<1.3 && <StaffPass t={t} p={p}/>}
+      {p>=.57 && p<3.47 && <TimeStamp p={p}/>}
       {p>1.12 && p<3.61 && <Timesheet t={t} p={p}/>}
       {p>3.12 && p<5.64 && <Pay t={t} p={p}/>}
       {p>1.72 && p<5.44 && <Minutes p={p} t={t}/>}

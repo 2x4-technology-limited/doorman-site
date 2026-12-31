@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {chapters, languages, scenes, translator, initialLanguage} from '../src/locale.ts'
-import {END, track, amountAt, chapterIds, money, pose, restingChapter, span} from '../src/tour/timeline.ts'
+import {END, track, amountAt, chapterIds, devicePose, money, pose, restingChapter, span} from '../src/tour/timeline.ts'
 
 test('the guide follows the same chapters and includes time to read each example', () => {
   assert.equal(chapters.length,END+1)
@@ -15,6 +15,21 @@ test('the guide follows the same chapters and includes time to read each example
   assert.equal(track.at(-1)[0],END)
   const duration=track.reduce((sum,[,t])=>sum+t,0)
   assert.ok(duration>=28000 && duration<=38000)
+})
+
+test('a single half-turn carries the phone through a solid edge to the reader',()=>{
+  const front=devicePose(0), edge=devicePose(.3), back=devicePose(.565)
+  assert.equal(Math.abs(front.yaw),0)
+  assert.ok(Math.abs(edge.yaw+90)<1e-8)
+  assert.ok(edge.depth>.5 && edge.depth<1)
+  assert.equal(back.yaw,-180)
+  assert.equal(back.shape,1)
+  assert.equal(back.travel,1)
+  for(let i=1;i<=565;i++) {
+    const current=devicePose(i/1000), last=devicePose((i-1)/1000)
+    assert.ok(current.yaw<=last.yaw && last.yaw-current.yaw<1)
+    assert.ok(current.travel>=last.travel && current.depth>=last.depth && current.shape>=last.shape)
+  }
 })
 
 test('the example preserves all 45 minutes from the timesheet to payday', () => {

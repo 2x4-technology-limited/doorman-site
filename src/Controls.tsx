@@ -3,7 +3,7 @@ import {
   ArrowDown, ArrowLeft, ArrowRight, BadgeCheck, BookOpen, CalendarRange, Check, ChevronDown,
   CirclePlay, Clock3, FileText, Landmark, Menu, Pause, Play, RotateCcw, X
 } from 'lucide-react'
-import {Wordmark} from './ui'
+import {JohnLogo,Wordmark} from './ui'
 import {chapters, languages, languageNames, shortNames, type Language, type Translate} from './locale'
 import type {Tour} from './tour/useTour'
 import {END} from './tour/timeline'
@@ -109,6 +109,22 @@ export function Header({t,tour,language,change}:NavProps) {
   </>
 }
 
+export function Footer({t}:{t:Translate}) {
+  return <footer className="site-footer">
+    <div>
+      <a href="https://www.johncrm.com/"><JohnLogo/></a>
+      <nav aria-label={t('footer')}>
+        <a href="https://www.johncrm.com/referral-program/">{t('refer')}</a>
+        <a href="https://www.johncrm.com/privacy-policy" aria-label={t('privacyPolicy')}>{t('privacy')}</a>
+        <a href="https://www.johncrm.com/terms-of-service" aria-label={t('termsOfService')}>{t('terms')}</a>
+        <a href="https://www.johncrm.com/docs">{t('docs')}</a>
+        <a href="https://www.linkedin.com/company/johncrm/">LinkedIn</a>
+      </nav>
+      <div lang="en">© 2027 2x4 Technology Limited</div>
+    </div>
+  </footer>
+}
+
 export function Controls({tour,t}:{tour:Tour;t:Translate}) {
   const {p,chapter,go,playback,reading}=tour
   const active = playback!=='idle'
@@ -119,7 +135,7 @@ export function Controls({tour,t}:{tour:Tour;t:Translate}) {
     if (active) { if (paused) tour.resume(); else tour.pause() }
     else go(last?0:reading?chapter+1:Math.floor(p+.08)+1)
   }
-  return <>
+  return <div className="tour-dock">
     <nav className="chapter-nav" aria-label={t('tour')}>
       <div className="fraction" aria-hidden="true"><span>0{chapter+1}</span><span>/ 0{chapters.length}</span></div>
       <div className="chapter-links">
@@ -137,5 +153,5 @@ export function Controls({tour,t}:{tour:Tour;t:Translate}) {
       </button>
     </div>
     <div className="progress-line" style={{transform:'scaleX('+((reading?chapter:p)/END)+')'}}/>
-  </>
+  </div>
 }

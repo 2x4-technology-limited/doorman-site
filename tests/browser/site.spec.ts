@@ -8,6 +8,105 @@ function go(page:Page,chapter='home') {
   return page.goto('./#'+chapter)
 }
 
+for(const [width,height] of [[1280,720],[390,844]]) {
+  test('the phone keeps a solid side through the turn at '+width+'×'+height,async({page})=>{
+    await page.setViewportSize({width,height})
+    await go(page)
+    const mid=await page.locator('.runway').evaluate(async runway=>{
+      const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+      const body=runway.querySelector<HTMLElement>('.device')!
+      const chassis=body.querySelector<HTMLElement>('.chassis')!
+      const side=body.querySelector<HTMLElement>('.power-side')!
+      window.scrollTo(0,(runway.offsetHeight-innerHeight)*.3/6)
+      for(let i=0;i<8;i++) {
+        await frame()
+        if(parseFloat(body.style.getPropertyValue('--yaw')) < -85) break
+      }
+      const edge={
+        yaw:parseFloat(body.style.getPropertyValue('--yaw')),opacity:getComputedStyle(body).opacity,
+        style:getComputedStyle(chassis).transformStyle,depth:side.offsetWidth/body.offsetWidth,
+        faces:chassis.querySelectorAll(':scope > .panel').length,
+      }
+      window.scrollTo(0,(runway.offsetHeight-innerHeight)/6)
+      await frame()
+      await frame()
+      return {...edge, sameBody:chassis.isConnected && !!chassis.querySelector('.reader-face')}
+    })
+    expect(Math.abs(mid.yaw+90)).toBeLessThan(1.5)
+    expect(mid.depth).toBeGreaterThan(.15)
+    expect(mid).toMatchObject({style:'preserve-3d',opacity:'1',faces:2,sameBody:true})
+    await expect(page.locator('.shared-time')).toHaveText('09:00')
+  })
+}
+
+test('borderless actions stay in place on hover and press',async({page})=>{
+  await go(page)
+  await page.evaluate(()=>document.fonts.ready)
+  await expect(page.locator('.brand .wordmark')).toHaveCSS('height','23px')
+  for (const cta of [page.locator('.header-end .solid'),button(page,'See how Doorman works')]) {
+    await expect(cta).toHaveCSS('border-top-width','0px')
+    const rect=await cta.boundingBox()
+    await cta.hover()
+    await page.mouse.down()
+    try {
+      await expect(cta).toHaveCSS('transform','none')
+      expect(await cta.boundingBox()).toEqual(rect)
+    } finally {
+      await page.mouse.move(1,100)
+      await page.mouse.up()
+    }
+  }
+  await expect(page.locator('.header-end .solid')).toHaveCSS('height','51.5px')
+  await expect(page.locator('.start')).toHaveCSS('height','19.5px')
+})
+
+test('the launch screen credits JOHN CRM and keeps its footer reachable',async({page})=>{
+  await go(page,'waitlist')
+  const logo=page.locator('.by-john img')
+  await expect(logo).toHaveAccessibleName('JOHN CRM')
+  await expect.poll(()=>logo.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  const footer=page.locator('.site-footer')
+  await expect(footer).toContainText('© 2027 2x4 Technology Limited')
+  expect(await footer.locator('nav a').evaluateAll(links=>links.map(link=>link.getAttribute('href')))).toEqual([
+    'https://www.johncrm.com/referral-program/','https://www.johncrm.com/privacy-policy',
+    'https://www.johncrm.com/terms-of-service','https://www.johncrm.com/docs','https://www.linkedin.com/company/johncrm/',
+  ])
+  await expect(footer).toBeInViewport({ratio:.98})
+  for(const [width,height] of [[390,844],[320,568]]) {
+    await page.setViewportSize({width,height})
+    await expect(page.locator('.brand .wordmark')).toHaveCSS('height','20px')
+    await expect(page.locator('.signup .solid')).toHaveCSS('border-top-width','0px')
+    await expect(page.locator('.signup .solid')).toHaveCSS('height','48px')
+    await expect(page.getByRole('textbox')).toHaveCSS('height','48px')
+    if(height>800) await expect(footer.locator('div[lang=en]')).toBeInViewport({ratio:.98})
+    await page.keyboard.press('End')
+    await expect(footer).toBeInViewport({ratio:.98})
+  }
+})
+
+test('the replay target clears the chapter controls even after a signup error',async({page})=>{
+  await page.route('https://script.google.com/**',route=>route.abort('failed'))
+  const checkGap=async()=>{
+    const gap=await page.locator('.replay').evaluate(el=>{
+      const controls=document.querySelector('.chapter-links')!.getBoundingClientRect()
+      return controls.top-el.getBoundingClientRect().bottom
+    })
+    expect.soft(gap,JSON.stringify(page.viewportSize())).toBeGreaterThanOrEqual(0)
+  }
+  for(const [width,height] of [[320,568],[375,812],[390,844],[430,805],[600,820]]) {
+    await page.setViewportSize({width,height})
+    await go(page,'waitlist')
+    const field=page.getByRole('textbox')
+    await field.fill('')
+    await expect(page.locator('.replay')).toBeInViewport({ratio:1})
+    await checkGap()
+    await field.fill('visitor@example.test')
+    await field.press('Enter')
+    await expect(page.getByRole('alert')).toContainText('couldn’t confirm')
+    await checkGap()
+  }
+})
+
 test('animation, pause, language, resume and manual control',async({page})=>{
   await go(page)
   await expect(page.getByRole('heading',{level:1})).toHaveText('From clock-in to payday.')
@@ -148,7 +247,7 @@ test('touch playback keeps its place during rotation and language changes',async
     await button(page,'See how Doorman works').tap()
     await expect(page.locator('.site')).toHaveAttribute('data-chapter','1')
     await button(page,'Pause tour').tap()
-    const position=()=>page.evaluate(()=>scrollY/(document.documentElement.scrollHeight-innerHeight))
+    const position=()=>page.locator('.runway').evaluate(el=>scrollY/(el.offsetHeight-innerHeight))
     const paused=await position()
     await page.setViewportSize({width:812,height:375})
     await expect.poll(position).toBeCloseTo(paused,2)

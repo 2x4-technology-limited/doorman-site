@@ -27,13 +27,32 @@ export function pose(p:number, ...points: [number,number][]) {
 // The stages dwell where a label or a number needs to be read.
 // Each tuple is an absolute position and the time taken to reach it.
 export const track = [
-  [.58, 1900], [.78, 950], [1, 700], [1, 1800],
+  [.58, 2350], [.78, 950], [1, 700], [1, 1800],
   [1.52, 1600], [1.72, 1500], [2, 1350], [2, 2500],
   [2.62, 1750], [2.72, 1100], [3, 1250], [3, 2000],
   [3.58, 1600], [3.77, 1100], [4, 1200], [4, 2250],
   [4.65, 1850], [5, 900], [5, 2650],
   [5.55, 1250], [6, 1600],
 ] as const
+
+// Keep the phone and scanner on opposite faces of one solid, reversible turn.
+// Ease the rotation through the side view to give the widening rim time to read.
+export function devicePose(p:number) {
+  const arc = span(p,.035,.565)
+  const turn = arc + .047 * Math.sin(2*Math.PI*arc)
+  const leave = span(p,1.05,1.4)
+  const yaw = -180*turn + 21*leave
+  const edge = Math.sin(Math.PI*arc)
+  return {
+    yaw, pitch:edge*9, roll:edge*-9.5,
+    travel:span(p,0,.562),
+    shape:span(p,.3,.548),
+    depth:span(p,.108,.451),
+    lift:edge*2.4,
+    scale:1+edge*.055+pose(p,[.565,0],[.72,-.02],[.88,.008],[1,0],[1.55,-.22]),
+    leave,edge,
+  }
+}
 
 export function amountAt(p: number) {
   const overtime = Math.round(span(p,3.68,3.97) * 135)

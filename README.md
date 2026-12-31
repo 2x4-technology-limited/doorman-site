@@ -1,4 +1,4 @@
-# Doorman
+# Doorman by JOHN CRM
 
 [Open the website](https://2x4-technology-limited.github.io/doorman-site/) · [Join the waitlist](https://2x4-technology-limited.github.io/doorman-site/#waitlist)
 
@@ -67,3 +67,7 @@ To update the backend, apply the template in the private Apps Script editor, kee
 ## Assets
 
 [Inter](public/fonts/inter-OFL.txt) is served locally with its SIL Open Font License. Product illustrations use HTML, CSS, SVG and [Lucide](https://lucide.dev/). The portrait of Chloe is AI-generated for this preview.
+
+The [Doorman wordmark](src/ui.tsx) uses Inter Black 3.019 outlines with a door inside the D. The closing screen and footer use the [JOHN CRM logo](src/assets/johncrm.svg) from [JOHN CRM](https://www.johncrm.com/).
+
+The [phone and card reader](src/tour/Device.tsx) share a single 3D body. The [tour timeline](src/tour/timeline.ts) controls its rotation and thickness, so scrolling backwards reverses the same motion.

@@ -16,7 +16,9 @@ export function useMedia(query: string) {
 type Playback = 'idle' | 'playing' | 'paused'
 interface Segment {from:number; to:number; duration:number}
 function maxScroll() {
-  return Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight)
+  // The footer is ordinary page content beyond the animated chapters.
+  const height = document.querySelector<HTMLElement>('.runway')?.offsetHeight ?? document.documentElement.scrollHeight
+  return Math.max(1, height - document.documentElement.clientHeight)
 }
 function position() { return clamp(scrollY / maxScroll()) * END }
 
