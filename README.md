@@ -30,6 +30,13 @@ npm run test:browser
 
 The browser tests serve the built site on port 4192 and intercept signups. Tests use synthetic addresses without contacting the production list. A manual submission from the development site **does** reach the live endpoint.
 
+To check the tour, touch controls and accessibility in all three browser engines, also run
+
+```sh
+npx playwright install firefox webkit
+npm run test:browser -- --browser=all
+```
+
 ## Project structure
 
 | File | Purpose |

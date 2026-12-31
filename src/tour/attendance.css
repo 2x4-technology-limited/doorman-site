@@ -86,6 +86,11 @@
   content:''; position:absolute; top:-12em; right:-12em; width:24em; height:24em;
   background:repeating-radial-gradient(ellipse closest-side,transparent 0 .53em,#46879714 .55em .62em);
 }
+.badge-glint {
+  position:absolute; inset:-100% -12%;
+  background:linear-gradient(90deg,transparent, #fff4 35%, #fff8 43%,#fff1 54%,transparent 58%);
+  transform:translateX(calc(-90% + 196% * var(--glint))) rotate(22deg);
+}
 .card-top,.card-id { display:flex; align-items:center; justify-content:space-between; }
 .card-top .wordmark { font-size:2em; }
 .card-top>span:last-child { font-weight:550; color:#397081; font-size:1.16em; letter-spacing:.04em; }

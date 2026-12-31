@@ -104,14 +104,14 @@
 .employees .row-headers { height:3.4em; background:#f7f6f1; border-radius:.5em; font-size:.72em; color:#59666a; }
 .employees span { gap:1em; white-space:nowrap; }
 .employees span:first-child { font-weight:480; }
-.employees>div:not(.row-headers) span:nth-child(3), .employees>div:not(.row-headers) span:last-child { color:#617177; }
+.employees>div:not(.row-headers) span:nth-child(3), .employees>div:not(.row-headers) span:last-child { color:#586a70; }
 .employees span:nth-child(4) { color:#206d58; gap:.55em; }
 .employees i { width:.52em; height:.52em; background:#399c78; border-radius:50%; }
 .employees b, .employees .portrait { font-size:.89em; flex:none; }
 .activity { background:#fdfcf8; flex:1; border-left:1px solid #efeee8; padding:1.4em; }
 .activity>div { display:flex; gap:.75em; padding:.8em 0; font-size:.8em; }
 .activity>div:first-child { font-size:1em; font-weight:520; padding:0 0 1em; }
-.activity small { color:#677676; }
+.activity small { color:#5a6b6b; }
 .activity b { margin-left:auto; font-weight:400; color:#5c6d71; }
 .phone-host {
   position:absolute; font-size:var(--phone-size); z-index:2;
@@ -159,6 +159,31 @@
 .phone-tabs { display:flex; align-items:center; justify-content:space-evenly; height:1.53em; color:#74888c; }
 .phone-tabs svg:first-child { color:var(--blue); }
 .phone-handle { position:absolute; bottom:.24em; left:50%; transform:translateX(-50%); height:.14em; width:3.25em; background:#1d1e1c; border-radius:1em; }
+
+/* Use inner layers so a visitor can start scrolling during the entrance. */
+@media (prefers-reduced-motion:no-preference) {
+  .showcase h1 span { animation:lift-title .8s var(--ease) backwards; }
+  .showcase h1 span+span { animation-delay:.085s; }
+  .showcase .desktop-app { animation:desktop-entry 1.04s var(--ease) backwards; }
+  .showcase .phone { animation:phone-entry 1.06s .09s var(--ease) backwards; }
+  .showcase .phone-clock>svg { animation:dial-entry 1.36s .13s var(--ease) backwards; }
+  .showcase .hashes { animation:bar-entry 1.1s .13s var(--ease) backwards; }
+  .showcase .arrival-graph>svg { animation:bar-entry 1.12s .24s var(--ease) backwards; }
+  .showcase .employees>div:nth-child(2) { animation:clocked-in 1.9s .55s var(--ease) backwards; }
+  .site[data-playback=paused] .showcase * { animation-play-state:paused; }
+  @keyframes desktop-entry {
+    from { transform:perspective(100em) translate3d(9em,.5em,0) rotateY(-7deg) scale(.97); }
+    to { transform:none; }
+  }
+  @keyframes phone-entry {
+    from { transform:perspective(100em) translate3d(1em,3.2em,0) rotateY(10deg) rotateZ(4deg); }
+    to { transform:none; }
+  }
+  @keyframes lift-title { from { transform:translateY(.44em); } }
+  @keyframes dial-entry { from { transform:rotate(-108deg); opacity:.2; } }
+  @keyframes bar-entry { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+  @keyframes clocked-in { 0%,100% { background:transparent; } 27%,42% { background:#e7f3f4; } }
+}
 
 @media(min-aspect-ratio: 2/1) {
  .hero h1 { top:25%; }

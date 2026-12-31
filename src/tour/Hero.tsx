@@ -88,7 +88,7 @@ const Workspace = memo(function Workspace({t}:{t:Translate}) {
       </div>
       <aside className="activity">
         <div><PanelLeft/>{t('activity')}</div>
-        {team.map(([name,id,time])=><div key={name}><History/><span>{name}<small>{t('in')}</small></span><b>{id || time}</b></div>)}
+        {team.map(([name,,time])=><div key={name}><History/><span>{name}<small>{t('in')}</small></span><b>{time}</b></div>)}
       </aside>
     </div>
   </div>
@@ -124,7 +124,7 @@ export function Hero({p,t,start,reading=false}:{p:number; t:Translate; start:()=
     const phase = span(p,.02*i,.38+.05*i)
     return {opacity:1-phase,transform:'translate3d('+ (-phase*(10+i*3))+'vw,'+(-phase*3)+'vh,0)'}
   }
-  return <section className="hero" inert={p>.22} aria-label={t('introLabel')}>
+  return <section className={'hero'+(reading?'':' showcase')} inert={p>.22} aria-label={t('introLabel')}>
     <h1 style={exit(0)}><span>{t('heading1')}</span> <span>{t('heading2')}</span></h1>
     <div className="marquee-band" style={exit(1)}><Marquee t={t}/></div>
     <div className="intro-action" style={exit(2)}>

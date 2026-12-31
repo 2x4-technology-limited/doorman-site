@@ -17,7 +17,7 @@ const Badge = memo(function Badge({t}:{t:Translate}) {
       <Portrait/>
       <div><strong>Chloe Chan</strong><span>{t('role')}</span><small>DM 0024</small></div>
     </div>
-    <div className="barcode"/><Nfc/>
+    <div className="barcode"/><Nfc/><i className="badge-glint"/>
   </div>
 })
 
@@ -54,6 +54,7 @@ export function Reader({p,t}:StepProps) {
       </div>
     </div>
     <div className="pass" style={{
+      '--glint':span(p,.52,.93),
       opacity:envelope(p,.37,.52,1.07,1.3),
       transform:'translate(-50%,-50%) perspective(100em) translate3d('+
         pose(p,[.35,48],[.53,15],[.735,-5.5],[1,0],[1.54,-18])+'em,'+
@@ -61,7 +62,7 @@ export function Reader({p,t}:StepProps) {
         pose(p,[.38,25],[.735,4],[1,0],[1.48,15])+'deg) rotateZ('+
         pose(p,[.4,23],[.74,-11],[1,-7],[1.51,0])+'deg) scale('+
         pose(p,[.42,1.1],[.73,.93],[1,1],[1.22,.8],[1.51,.18])+')',
-    }}><Badge t={t}/></div>
+    } as Vars}><Badge t={t}/></div>
   </>
 }
 

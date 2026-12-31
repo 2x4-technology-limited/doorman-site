@@ -35,7 +35,7 @@ export function useTour() {
   const [focusedChapter, setFocusedChapter] = useState(0)
   const frame = useRef(0)
   const settle = useRef(0)
-  const program = useRef<{segments:Segment[]; elapsed:number; last:number; guided:boolean} | null>(null)
+  const program = useRef<{segments:Segment[]; elapsed:number; last:number; progress:number; guided:boolean} | null>(null)
   const stop = useCallback(() => {
     window.clearTimeout(settle.current)
     cancelAnimationFrame(frame.current)
@@ -62,6 +62,7 @@ export function useTour() {
       const t = clamp(tour.elapsed / segment.duration)
       if (segment.from !== segment.to) {
         const progress = lerp(segment.from, segment.to, tour.guided?t:span(t, 0, 1))
+        tour.progress = progress
         window.scrollTo({top:progress / END * maxScroll(),behavior:'instant'})
         setProgress(progress)
       }
@@ -93,7 +94,7 @@ export function useTour() {
         from = to
       }
     }
-    program.current = {segments,elapsed:0,last:0,guided:true}
+    program.current = {segments,elapsed:0,last:0,progress:from,guided:true}
     run()
     requestAnimationFrame(()=>document.getElementById('pause')?.focus({preventScroll:true}))
   },[run,stop])
@@ -126,7 +127,7 @@ export function useTour() {
       return
     }
     const duration = Math.min(1200,330+Math.abs(from-to)*860)
-    program.current = {segments:[{from,to,duration}],elapsed:0,last:0,guided:false}
+    program.current = {segments:[{from,to,duration}],elapsed:0,last:0,progress:from,guided:false}
     run()
   },[reading,run,stop])
 
@@ -181,11 +182,13 @@ export function useTour() {
       finishGesture()
     }
     function resize() {
-      if (reading || program.current || resizeFrame) return
+      if (reading || resizeFrame) return
       const before = last
       resizeFrame = requestAnimationFrame(()=>{
         resizeFrame=0
-        window.scrollTo({top:before/END*maxScroll(),behavior:'instant'})
+        // Keep the native scroll offset in sync even during a pause or a dwell.
+        const progress = program.current?.progress ?? before
+        window.scrollTo({top:progress/END*maxScroll(),behavior:'instant'})
         readPosition()
       })
     }

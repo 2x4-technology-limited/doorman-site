@@ -137,6 +137,39 @@ test('mobile menu language choices and launch form',async({page})=>{
   await expect(page.getByRole('textbox')).toBeInViewport()
 })
 
+test('touch playback keeps its place during rotation and language changes',async({browser,browserName,baseURL})=>{
+  const portrait={width:375,height:812}
+  const context=await browser.newContext({
+    hasTouch:true,isMobile:browserName!=='firefox',viewport:portrait,baseURL,timezoneId:'UTC',
+  })
+  try {
+    const page=await context.newPage()
+    await go(page)
+    await button(page,'See how Doorman works').tap()
+    await expect(page.locator('.site')).toHaveAttribute('data-chapter','1')
+    await button(page,'Pause tour').tap()
+    const position=()=>page.evaluate(()=>scrollY/(document.documentElement.scrollHeight-innerHeight))
+    const paused=await position()
+    await page.setViewportSize({width:812,height:375})
+    await expect.poll(position).toBeCloseTo(paused,2)
+    await button(page,'Open menu').tap()
+    await button(page,'繁體中文').tap()
+    await expect(page.locator('.site')).toHaveAttribute('data-playback','paused')
+    await button(page,'繼續導覽').tap()
+    await expect(page.locator('.site')).toHaveAttribute('data-playback','playing')
+    await page.setViewportSize(portrait)
+    await button(page,'出糧日').tap()
+    await expect(page.locator('.minutes')).toHaveText('45 分鐘')
+    await expect(page.locator('.pay-total strong')).toHaveText('22,928.25')
+    await button(page,'開啟選單').tap()
+    await button(page,'简体中文').tap()
+    await button(page,'等候名单').tap()
+    await expect(page.getByRole('textbox',{name:'邮箱地址'})).toBeInViewport()
+  } finally {
+    await context.close()
+  }
+})
+
 test('no serious automated accessibility findings on the main entry points',async({page})=>{
   for(const chapter of ['home','clock-in','timesheet','approval','payroll','payslip','waitlist']) {
     await go(page,chapter)
