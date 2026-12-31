@@ -70,6 +70,6 @@ To update the backend, apply the template in the private Apps Script editor, kee
 
 [Inter](public/fonts/inter-OFL.txt) is served locally with its SIL Open Font License. Product illustrations use HTML, CSS, SVG and [Lucide](https://lucide.dev/). The portrait of Chloe is AI-generated for this preview.
 
-The [Doorman wordmark](src/ui.tsx) uses Inter Black 3.019 outlines with a door inside the D. The closing screen and footer use the [JOHN CRM logo](src/assets/johncrm.svg) from [JOHN CRM](https://www.johncrm.com/).
+The [Doorman wordmark](public/doorman.svg) uses custom SVG outlines with wide letter spacing. The header, product tour and waitlist share this file. The footer links to JOHN CRM using its [own logo](src/assets/johncrm.svg).
 
 The [phone and card reader](src/tour/Device.tsx) share a single slim 3D body. The [tour timeline](src/tour/timeline.ts) controls its rotation and shape. The aluminum edge stays the same thickness as the phone throughout the turn.

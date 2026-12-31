@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState, type ReactNode} from 'react'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, BadgeCheck, BookOpen, CalendarRange, Check, ChevronDown,
-  CirclePlay, Clock3, FileText, Landmark, Menu, Pause, Play, RotateCcw, X
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpen, CalendarRange, Check, ChevronDown,
+  CirclePlay, Clock3, FileText, Landmark, Menu, Pause, Play, X
 } from 'lucide-react'
 import {JohnLogo,Wordmark} from './ui'
 import {chapters, languages, languageNames, shortNames, type Language, type Translate} from './locale'
@@ -148,7 +148,7 @@ export function Controls({tour,t}:{tour:Tour;t:Translate}) {
     <div className="tour-buttons">
       {paused && <button className="back-step" onClick={()=>go(chapter-1)} aria-label={t('prev')}><ArrowLeft/></button>}
       <button id="pause" className="advance" onClick={advance} aria-label={title}>
-        {active ? paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/> : last?<RotateCcw/>:<ArrowDown/>}
+        {active ? paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/> : last?<ArrowUp/>:<ArrowDown/>}
         <span>{title}</span>
       </button>
     </div>

@@ -68,12 +68,15 @@ test('borderless actions stay in place on hover and press',async({page})=>{
   await expect(page.locator('.start')).toHaveCSS('height','19.5px')
 })
 
-test('the launch screen credits JOHN CRM and keeps its footer reachable',async({page})=>{
+test('the waitlist shows the Doorman SVG without a byline or helper text and keeps the footer reachable',async({page})=>{
   await go(page,'waitlist')
-  const logo=page.locator('.by-john img')
-  await expect(logo).toHaveAccessibleName('JOHN CRM')
+  const launch=page.locator('.launch')
+  const logo=launch.getByRole('img',{name:'Doorman',exact:true})
+  await expect(logo).toHaveAttribute('src',/\.svg$|^data:image\/svg\+xml/)
   await expect.poll(()=>logo.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect(launch.locator('.by-john, .john-logo, p')).toHaveCount(0)
   const footer=page.locator('.site-footer')
+  await expect(footer.getByRole('link',{name:'JOHN CRM'})).toHaveAttribute('href','https://www.johncrm.com/')
   await expect(footer).toContainText('© 2027 2x4 Technology Limited')
   expect(await footer.locator('nav a').evaluateAll(links=>links.map(link=>link.getAttribute('href')))).toEqual([
     'https://www.johncrm.com/referral-program/','https://www.johncrm.com/privacy-policy',
@@ -95,18 +98,23 @@ test('the launch screen credits JOHN CRM and keeps its footer reachable',async({
 test('the replay target clears the chapter controls even after a signup error',async({page})=>{
   await page.route('https://script.google.com/**',route=>route.abort('failed'))
   const checkGap=async()=>{
+    await expect(page.locator('.replay')).toBeInViewport({ratio:1})
     const gap=await page.locator('.replay').evaluate(el=>{
       const controls=document.querySelector('.chapter-links')!.getBoundingClientRect()
-      return controls.top-el.getBoundingClientRect().bottom
+      const replay=el.getBoundingClientRect()
+      if(innerWidth>innerHeight) {
+        const signup=document.querySelector('.signup')!.getBoundingClientRect()
+        return Math.min(controls.top-signup.bottom,replay.left-controls.right)
+      }
+      return controls.top-replay.bottom
     })
     expect.soft(gap,JSON.stringify(page.viewportSize())).toBeGreaterThanOrEqual(0)
   }
-  for(const [width,height] of [[320,568],[375,812],[390,844],[430,805],[600,820]]) {
+  for(const [width,height] of [[320,568],[568,320],[375,812],[390,844],[430,805],[600,820]]) {
     await page.setViewportSize({width,height})
     await go(page,'waitlist')
     const field=page.getByRole('textbox')
     await field.fill('')
-    await expect(page.locator('.replay')).toBeInViewport({ratio:1})
     await checkGap()
     await field.fill('visitor@example.test')
     await field.press('Enter')
@@ -184,9 +192,11 @@ test('the confirmation needs an acknowledged save and retries retain the email',
   })
   await go(page,'waitlist')
   const field=page.getByRole('textbox')
+  await expect(field).not.toHaveAttribute('aria-describedby')
   await field.fill('wrong')
   await field.press('Enter')
   await expect(page.getByRole('alert')).toHaveText('Enter a valid email address.')
+  await expect(field).toHaveAccessibleDescription('Enter a valid email address.')
   expect(posts).toBe(0)
   await field.fill('visitor@example.test')
   await field.press('Enter')

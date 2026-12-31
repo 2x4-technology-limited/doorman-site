@@ -21,7 +21,7 @@ if(previous) {
   if(git(['rev-parse','FETCH_HEAD'])!==previous) throw Error('The publishing branch changed. Please retry.')
 }
 
-const allowed=/^(?:CNAME|\.nojekyll|index\.html|social\.png|door\.svg|fonts\/inter(?:\.woff2|-OFL\.txt)|assets\/johncrm-[\w-]+\.svg|assets\/[\w.-]+\.(?:js|css|webp))$/
+const allowed=/^(?:CNAME|\.nojekyll|index\.html|social\.png|door(?:man)?\.svg|fonts\/inter(?:\.woff2|-OFL\.txt)|assets\/johncrm-[\w-]+\.svg|assets\/[\w.-]+\.(?:js|css|webp))$/
 function tree(prefix='') {
   const items=readdirSync('dist/'+prefix,{withFileTypes:true}).map(entry=>{
     const path=prefix+entry.name

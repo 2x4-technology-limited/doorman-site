@@ -1,6 +1,6 @@
 import {useRef,useState, type FormEvent} from 'react'
 import {ArrowRight,Check,LoaderCircle,RotateCcw} from 'lucide-react'
-import {JohnLogo,Wordmark} from './ui'
+import {Wordmark} from './ui'
 import {signup} from './signup'
 import {span} from './tour/timeline'
 import type {Translate} from './locale'
@@ -38,16 +38,10 @@ export function Waitlist({t,p,form,replay}:Props) {
   const reveal = span(p,5.43,5.835)
   const show = span(p,5.62,5.97)
   return <section className="launch" inert={p<5.82} aria-labelledby="launch-title">
-    <div className="launch-mark">
-      <div style={{clipPath:'inset(0 '+(100-100*reveal)+'% 0 0)'}}><Wordmark/></div>
-      <span lang="en" className="by-john" style={{opacity:rise,transform:'translateY('+(1-rise)*8+'px)'}}>
-        by <JohnLogo/>
-      </span>
+    <div className="launch-mark" style={{clipPath:'inset(0 '+(100-100*reveal)+'% 0 0)'}}>
+      <Wordmark/>
     </div>
-    <div style={{opacity:rise,transform:'translateY('+(1-rise)*26+'px)'}}>
-      <h2 id="launch-title" tabIndex={-1}>{t('coming')}</h2>
-      <p>{t('invite')}</p>
-    </div>
+    <h2 id="launch-title" tabIndex={-1} style={{opacity:rise,transform:'translateY('+(1-rise)*26+'px)'}}>{t('coming')}</h2>
     <div style={{opacity:show,transform:'translateY('+(1-show)*26+'px)'}}>
       <div className="signup" aria-live="polite">
         {status==='saved' ?
@@ -59,7 +53,7 @@ export function Waitlist({t,p,form,replay}:Props) {
             <div className="email-row">
               <input type="email" name="email" id="email" required autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false}
                 placeholder={t('email')} value={email} onChange={e=>edit(e.currentTarget.value)}
-                readOnly={sending} aria-invalid={status==='invalid'} aria-describedby={error?'signup-error purpose':'purpose'}/>
+                readOnly={sending} aria-invalid={status==='invalid'} aria-describedby={error?'signup-error':undefined}/>
               <input aria-hidden="true" className="website-check" tabIndex={-1} type="text" name="website" autoComplete="off" defaultValue=""/>
               <button className="solid" type="submit" disabled={sending}>
                 {t(sending?'sending':status==='failure'?'retry':'join')}
@@ -67,7 +61,6 @@ export function Waitlist({t,p,form,replay}:Props) {
               </button>
             </div>
             {error && <p id="signup-error" role="alert">{t(status)}</p>}
-            <p id="purpose">{t('purpose')}</p>
           </form>}
       </div>
       <button className="replay" onClick={replay}><RotateCcw/>{t('replay')}</button>
