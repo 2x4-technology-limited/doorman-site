@@ -138,11 +138,11 @@ test('mobile menu language choices and launch form',async({page})=>{
 })
 
 test('no serious automated accessibility findings on the main entry points',async({page})=>{
-  for(const chapter of ['home','payroll','waitlist']) {
+  for(const chapter of ['home','clock-in','timesheet','approval','payroll','payslip','waitlist']) {
     await go(page,chapter)
     await page.evaluate(()=>document.fonts.ready)
     const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
     const issues=violations.filter(v=>v.impact==='critical'||v.impact==='serious')
-    expect(issues.map(({id,nodes})=>[id,nodes.map(n=>n.target)])).toEqual([])
+    expect.soft(issues.map(({id,nodes})=>[id,nodes.map(n=>[n.target,n.failureSummary])]),chapter).toEqual([])
   }
 })

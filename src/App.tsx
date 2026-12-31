@@ -13,7 +13,9 @@ export function App() {
   const [language, setLanguage] = useState(initialLanguage)
   const t = useMemo(()=>translator(language),[language])
   const form=useSignup()
-  const dark = darkness(reading?chapter:p)>.51
+  const tone=darkness(reading?chapter:p)
+  const dark=tone>.59
+  const changing=tone>.075&&tone<.9
 
   useEffect(()=>{
     document.documentElement.lang=language
@@ -35,7 +37,7 @@ export function App() {
     {position>.3 && position<5.97 && <Scenes p={position} t={t}/>}
     {position>5.36 && <Waitlist p={position} t={t} form={form} replay={replay}/>}
   </>
-  return <div className={'site'+(dark?' dark':'')+(reading?' reading':'')} data-playback={playback} data-chapter={chapter}>
+  return <div className={'site'+(dark?' dark':'')+(changing?' changing-theme':'')+(reading?' reading':'')} data-playback={playback} data-chapter={chapter}>
     <Header t={t} tour={tour} language={language} change={value=>{saveLanguage(value);setLanguage(value)}}/>
     {reading ?
       <main id="stage">

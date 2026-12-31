@@ -43,7 +43,11 @@ The browser tests serve the built site on port 4192 and intercept signups. Tests
 
 ## Publishing
 
-A push to `main` runs the [GitHub Pages workflow](.github/workflows/pages.yml). It checks TypeScript, runs unit and browser tests, and publishes only `dist/`. In repository settings, Pages uses GitHub Actions. The Vite base and metadata use the project URL above.
+GitHub Pages serves the root of the `gh-pages` branch over HTTPS. The source stays on `main`. The organization currently disables Actions for this repository, so the site uses a prebuilt static branch with a `.nojekyll` marker.
+
+After pushing a reviewed change to `main`, run `npm run publish:pages` from a clean checkout. It runs the tests, builds the app and pushes an allowlisted set of files from `dist/` to `gh-pages`. This keeps the site's history and leaves the working branch and index alone. Check the public URL after GitHub finishes publishing.
+
+The [GitHub Actions workflow](.github/workflows/pages.yml) is available if the repository later uses Actions for publishing. Select GitHub Actions in Pages settings before switching to that workflow.
 
 ## Waitlist maintenance
 

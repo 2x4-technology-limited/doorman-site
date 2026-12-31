@@ -42,6 +42,7 @@ svg { display:block; flex-shrink:0; }
   --brand:var(--cream); --cta:#e4f2f4; --cta-fg:var(--deep); --nav-ink:#d2e0e2;
   --page:var(--deep); --control:#cce6ea; --control-fg:var(--deep);
 }
+.site.changing-theme { --nav-ink:var(--brand); }
 .wordmark {
   display:inline-flex; align-items:center; line-height:.94; font-weight:930;
   letter-spacing:-.065em; color:#040505; font-family:Inter,'Segoe UI',Arial,sans-serif;
@@ -55,6 +56,7 @@ svg { display:block; flex-shrink:0; }
   font-weight:530; letter-spacing:-.012em; border-radius:8px; white-space:nowrap;
   transition:background-color .2s,color .2s,transform .25s var(--ease),box-shadow .25s;
 }
+.topbar .solid { transition:transform .25s var(--ease),box-shadow .25s; }
 .solid svg { height:1.14em; width:1.14em; transition:transform .32s var(--ease); }
 .solid:hover { background:#1c4a57; color:white; transform:translateY(-2px); box-shadow:0 6px 16px #102a3217; }
 .solid:hover svg { transform:translateX(3px); }
@@ -66,11 +68,11 @@ svg { display:block; flex-shrink:0; }
 .topbar {
   top:0; left:var(--gutter); right:calc(var(--gutter) + .75vw); height:var(--topbar);
   display:flex; justify-content:space-between; align-items:center; font-size:clamp(14px,1.1vw,17px);
-  color:var(--nav-ink); transition:color .26s; font-weight:450; pointer-events:none;
+  color:var(--nav-ink); font-weight:450; pointer-events:none;
 }
 .topbar>* { pointer-events:auto; }
 .brand { display:flex; align-items:center; justify-content:center; min-height:44px; }
-.brand .wordmark { color:var(--brand); font-size:clamp(26px,2.465vw,43px); transition:color .26s; }
+.brand .wordmark { color:var(--brand); font-size:clamp(26px,2.465vw,43px); }
 .topbar nav,.header-end,.drop-trigger,.topbar nav>button { display:flex; align-items:center; }
 .topbar nav { gap:clamp(28px,3.14vw,60px); }
 .topbar nav>button, .drop-trigger { height:44px; }
@@ -138,7 +140,7 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
 
 .chapter-nav {
   bottom:calc(var(--edge) - 1px); left:4.2vw; display:flex; align-items:center; height:28px;
-  color:var(--brand); font-size:clamp(16px,1.4vw,22px); transition:color .22s;
+  color:var(--brand); font-size:clamp(16px,1.4vw,22px);
 }
 .fraction, .chapter-links { display:flex; align-items:center; }
 .fraction { color:color-mix(in srgb,var(--page) 9%,var(--brand)); gap:.64em; font-weight:500; font-variant-numeric:tabular-nums; }
@@ -159,7 +161,7 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
   display:grid; place-items:center; position:relative; border-radius:50%; color:var(--control-fg); background:var(--control);
   width:clamp(50px,4.42vw,65px); height:auto; aspect-ratio:1;
   box-shadow:0 5px 15px #11292f30,0 2px 7px #11292f11;
-  transition:color .25s,background-color .25s,transform .34s var(--ease);
+  transition:transform .34s var(--ease);
 }
 .advance svg,.back-step svg { width:42%; height:42%; stroke-width:1.75; transition:transform .24s var(--ease); }
 .advance span { bottom:calc(100% + 11px); left:auto; right:0; transform:translate(0,5px); }

@@ -40,11 +40,11 @@ export function stageColors(p:number) {
   const mix = darkness(p)
   const blend = (light:number[],dark:number[]) => 'rgb('+
     light.map((value,i)=>Math.round(value + (dark[i]-value)*mix)).join(',')+')'
-  const inverse = mix > .51
+  const inverse = mix > .59
   return {
     backgroundColor:blend([247,245,240],[16,42,50]),
     color:inverse?'#f7f5f0':'#102128',
-    '--support':inverse?'#bdd0d4':'#617076',
+    '--support':mix>.075&&mix<.9?'currentColor':inverse?'#bdd0d4':'#617076',
     '--dim':clamp(1-Math.sin(mix*Math.PI)*.61),
   }
 }
