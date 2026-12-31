@@ -1,0 +1,161 @@
+export const languages = ['en', 'zh-HK', 'zh-CN'] as const
+export type Language = typeof languages[number]
+export const languageNames = ['English', '繁體中文', '简体中文'] as const
+export const shortNames = ['EN', '繁', '简'] as const
+const storageKey = 'doorman.language'
+export function initialLanguage(): Language {
+  try {
+    const saved = localStorage.getItem(storageKey)
+    if (languages.includes(saved as Language)) return saved as Language
+  } catch { /* Local preferences are optional. */ }
+  return ['Asia/Hong_Kong', 'Hongkong'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone) ? 'zh-HK' : 'en'
+}
+
+export function saveLanguage(language: Language) {
+  document.documentElement.lang = language
+  try { localStorage.setItem(storageKey, language) } catch { /* Private mode. */ }
+}
+
+const messages = {
+  home: ['Doorman home', 'Doorman 首頁', 'Doorman 首页'],
+  heading1: ['From clock-in', '由打卡', '从打卡'],
+  heading2: ['to payday.', '到出糧。', '到发薪。'],
+  introA: ['Track hours, approve overtime and run payroll', '記錄工時、批核加班、計算薪酬，', '记录工时、审批加班、计算薪资，'],
+  introB: ['in one place.', '一個地方就辦妥。', '都在同一处完成。'],
+  start: ['See how Doorman works', '看看 Doorman 如何運作', '了解 Doorman 如何运作'],
+  features: ['Features', '功能', '功能'],
+  how: ['How it works', '運作方式', '工作流程'],
+  questions: ['FAQ', '常見問題', '常见问题'],
+  language: ['Language', '語言', '语言'],
+  join: ['Join the waitlist', '加入等候名單', '加入等候名单'],
+  nav: ['Navigation', '導覽', '导航'],
+  close: ['Close', '關閉', '关闭'],
+  openMenu: ['Open menu', '開啟選單', '打开菜单'],
+  intro: ['Overview', '概覽', '概览'],
+  clockIn: ['Clock in', '上班打卡', '上班打卡'],
+  clockOut: ['Clock out', '下班打卡', '下班打卡'],
+  review: ['Approval', '批核', '审批'],
+  run: ['Payroll', '薪酬計算', '薪资核算'],
+  pay: ['Payday', '出糧日', '发薪日'],
+  launch: ['Waitlist', '等候名單', '等候名单'],
+  attendance: ['Attendance', '出勤紀錄', '考勤记录'],
+  shifts: ['Shifts', '更表', '排班'],
+  timesheets: ['Timesheets', '工時表', '工时表'],
+  approvals: ['Approvals', '待批項目', '待审批'],
+  payslips: ['Payslips', '糧單', '工资单'],
+  people: ['Employees', '僱員', '员工'],
+  leave: ['Leave', '假期', '休假'],
+  reports: ['Reports', '報表', '报表'],
+  preview: ['Product preview · Illustrative data', '產品預覽 · 示例資料', '产品预览 · 示例数据'],
+  tour: ['Product tour', '產品導覽', '产品导览'],
+  pause: ['Pause tour', '暫停導覽', '暂停导览'],
+  resume: ['Resume tour', '繼續導覽', '继续导览'],
+  replay: ['Replay tour', '重播導覽', '重播导览'],
+  next: ['Next chapter', '下一章', '下一章'],
+  prev: ['Previous chapter', '上一章', '上一章'],
+  scroll: ['Scroll to explore', '向下捲動', '向下滚动'],
+  reading: ['Read the tour', '閱讀導覽', '阅读导览'],
+  animated: ['View animation', '觀看動畫', '观看动画'],
+  skip: ['Skip to waitlist', '跳至等候名單', '跳到等候名单'],
+  introLabel: ['Attendance and payroll', '出勤及薪酬', '考勤和薪资'],
+  entryHeading: ['One tap starts the day.', '一拍卡，就記下上班時間。', '轻轻一刷，记录上班时间。'],
+  entryBody: ['Chloe taps her staff card at 9:00\u00a0am. Her timesheet starts here.', 'Chloe 早上 9 時拍卡上班，工時表隨即記下打卡時間。', 'Chloe 早上 9 点刷卡上班，打卡时间会记入工时表。'],
+  shiftHeading: ['Where did the extra time go?', '多做了多久？', '多工作了多久？'],
+  shiftBody: ['Chloe clocks out at 6:45\u00a0pm, 45\u00a0minutes after her shift ends.', 'Chloe 在下午 6 時 45 分打卡，比原定下班時間多做了 45 分鐘。', 'Chloe 在下午 6 点 45 分打卡，比原定下班时间多工作了 45 分钟。'],
+  approvalHeading: ['A clear record for review.', '加班時間，一目了然。', '加班时间，一目了然。'],
+  approvalBody: ['Her manager checks the shift and approves the extra 45 minutes.', '主管核對更表後，批核這 45 分鐘的加班。', '主管核对排班后，批准这 45 分钟的加班。'],
+  payrollHeading: ['Minutes become earnings.', '把加班時間計入薪酬。', '把加班时间计入薪资。'],
+  payrollBody: ['At HK$180 an hour, Chloe’s 45\u00a0minutes add HK$135 to her pay.', '以每小時 180 港元計算，Chloe 的 45 分鐘加班可獲 135 港元。', '按每小时 180 港元计算，Chloe 加班 45 分钟可获得 135 港元。'],
+  paydayHeading: ['Right there on the payslip.', '每一分鐘，糧單上都看得見。', '每一分钟，都能在工资单上找到。'],
+  paydayBody: ['Chloe can see her overtime alongside her monthly salary and deductions.', 'Chloe 可以在糧單上查看月薪、加班費和扣款明細。', 'Chloe 可以在工资单上查看月薪、加班费和扣款明细。'],
+  employee: ['Employee', '僱員', '员工'],
+  manager: ['Manager', '主管', '主管'],
+  today: ['Today', '今日', '今天'],
+  mon: ['Monday, 16 March', '3 月 16 日，星期一', '3 月 16 日，星期一'],
+  shortDate: ['Mon, 16 Mar', '3 月 16 日（星期一）', '3 月 16 日（周一）'],
+  date: ['16 Mar 2026', '2026 年 3 月 16 日', '2026 年 3 月 16 日'],
+  month: ['March 2026', '2026 年 3 月', '2026 年 3 月'],
+  monthShort: ['March', '3 月', '3 月'],
+  lastDay: ['31 Mar 2026', '2026 年 3 月 31 日', '2026 年 3 月 31 日'],
+  scheduled: ['Scheduled shift', '原定更次', '计划班次'],
+  actual: ['Actual hours', '實際工時', '实际工时'],
+  worked: ['Hours worked', '工作時數', '工作时长'],
+  normal: ['Regular hours', '正常工時', '正常工时'],
+  overtime: ['Overtime', '加班', '加班'],
+  minutes: ['45 min', '45 分鐘', '45 分钟'],
+  hours: ['8h 45m', '8 小時 45 分', '8 小时 45 分'],
+  extra: ['Overtime pay', '加班費', '加班费'],
+  unpaid: ['1 hour unpaid break', '1 小時無薪休息', '1 小时无薪休息'],
+  lunch: ['Break', '休息', '休息'],
+  regularHours: ['8 hours', '8 小時', '8 小时'],
+  in: ['Clocked in', '已打卡上班', '已打卡上班'],
+  out: ['Clocked out', '已打卡下班', '已打卡下班'],
+  tap: ['Tap staff card', '請拍職員證', '请刷员工卡'],
+  id: ['Staff card', '職員證', '员工卡'],
+  hello: ['Good morning, Chloe', '早晨，Chloe', '早上好，Chloe'],
+  staff: ['Studio team', '設計團隊', '设计团队'],
+  workspace: ['Team workspace', '團隊工作區', '团队工作区'],
+  dept: ['Design', '設計部', '设计部'],
+  role: ['Product designer', '產品設計師', '产品设计师'],
+  overview: ['Overview', '總覽', '概览'],
+  activity: ['Recent activity', '最新動態', '最近动态'],
+  recent: ['This week', '本週', '本周'],
+  status: ['Status', '狀態', '状态'],
+  time: ['Date', '日期', '日期'],
+  details: ['Shift details', '更次詳情', '班次详情'],
+  shift: ['Day shift', '日更', '白班'],
+  reviewTitle: ['Overtime requests', '加班申請', '加班申请'],
+  pending: ['Pending', '待批核', '待审批'],
+  approved: ['Approved', '已批核', '已批准'],
+  approve: ['Approve', '批核', '批准'],
+  checked: ['Reviewed by Alex', 'Alex 已核對', 'Alex 已核对'],
+  completed: ['Completed', '已完成', '已完成'],
+  onTime: ['On time', '準時', '准时'],
+  onDuty: ['At work', '當值', '在岗'],
+  offDuty: ['Off duty', '已下班', '已下班'],
+  payPeriod: ['Pay period', '糧期', '工资周期'],
+  payslip: ['Payslip', '糧單', '工资单'],
+  net: ['Net pay', '實發薪酬', '实发工资'],
+  base: ['Monthly salary', '月薪', '月薪'],
+  gross: ['Gross pay', '總薪酬', '应发工资'],
+  deductions: ['Deductions', '扣款', '扣款'],
+  rate: ['HK$180/hr', '每小時 HK$180', '每小时 HK$180'],
+  hourly: ['Overtime rate', '加班時薪', '加班时薪'],
+  calc: ['45 min × HK$180/hr', '45 分鐘 × 每小時 HK$180', '45 分钟 × 每小时 HK$180'],
+  ready: ['Payslip ready', '糧單已備妥', '工资单已生成'],
+  breakdown: ['Pay breakdown', '薪酬明細', '薪资明细'],
+  salary: ['Earnings', '收入', '收入'],
+  latest: ['Latest payslip', '最新糧單', '最新工资单'],
+  periodHours: ['Monthly hours', '本月工時', '本月工时'],
+  datePaid: ['Pay date', '出糧日', '发薪日'],
+  coming: ['Coming soon.', '即將推出。', '即将上线。'],
+  invite: ['Get an email when Doorman launches.', '留下電郵地址，在 Doorman 推出時收到通知。', '留下邮箱地址，Doorman 上线时即可收到通知。'],
+  email: ['Email address', '電郵地址', '邮箱地址'],
+  purpose: ['We’ll only use your email for Doorman launch news.', '你的電郵地址只會用於接收 Doorman 推出消息。', '你的邮箱地址仅用于接收 Doorman 上线消息。'],
+  saved: ['You’re on the list.', '你已加入等候名單。', '你已加入等候名单。'],
+  savedNote: ['We’ll be in touch when Doorman launches.', 'Doorman 推出時，我們會以電郵通知你。', 'Doorman 上线时，我们会通过邮件通知你。'],
+  sending: ['Joining…', '登記中…', '正在登记…'],
+  invalid: ['Enter a valid email address.', '請輸入有效的電郵地址。', '请输入有效的邮箱地址。'],
+  failure: ['We couldn’t confirm your signup. Check your connection and try again.', '未能確認登記。請檢查網絡連線並重試。', '未能确认登记。请检查网络连接并重试。'],
+  retry: ['Try again', '重試', '重试'],
+  q1: ['What does Doorman do?', 'Doorman 有甚麼功能？', 'Doorman 有哪些功能？'],
+  a1: ['Doorman brings time records, overtime approvals and payroll together. Follow Chloe’s shift to see how a time entry reaches a payslip.', 'Doorman 集中處理出勤紀錄、加班批核及薪酬計算。跟隨 Chloe 工作一天，看看打卡紀錄如何變成糧單上的收入。', 'Doorman 集中处理考勤记录、加班审批和薪资核算。跟随 Chloe 工作一天，看看打卡记录如何变成工资单上的收入。'],
+  q2: ['Are these real pay records?', '這些是真實的薪酬紀錄嗎？', '这些是真实的工资记录吗？'],
+  a2: ['Chloe, her shift and the amounts shown are fictional examples. The screens preview the upcoming product.', 'Chloe、她的更次和薪酬金額均為虛構例子。畫面展示即將推出的產品。', 'Chloe、她的班次和工资金额均为虚构示例。画面展示即将上线的产品。'],
+  q3: ['When can I use Doorman?', '何時可以使用 Doorman？', '什么时候可以使用 Doorman？'],
+  a3: ['Doorman is coming soon. Join the waitlist to hear when it’s available. You can sign up with just an email address.', 'Doorman 即將推出。用電郵地址加入等候名單，即可收到推出通知。', 'Doorman 即将上线。使用邮箱地址加入等候名单，即可接收上线通知。'],
+  q4: ['Who can see my email?', '誰能看到我的電郵地址？', '谁能看到我的邮箱地址？'],
+  a4: ['The Doorman team keeps your email and signup date in a restricted Google Sheet for launch updates. Other visitors cannot see the list.', 'Doorman 團隊將你的電郵地址和登記日期儲存於限制存取的 Google 試算表，用作發送推出消息。其他訪客無法查看名單。', 'Doorman 团队将你的邮箱地址和登记日期存放在限制访问的 Google 表格中，用于发送上线消息。其他访客无法查看名单。'],
+} as const satisfies Record<string, readonly [string,string,string]>
+
+export type Key = keyof typeof messages
+export type Translate = (key: Key) => string
+export const translator = (lang: Language): Translate => {
+  const index = languages.indexOf(lang)
+  return key => messages[key][index]
+}
+export const chapters = ['intro','clockIn','timesheets','review','run','pay','launch'] as const
+export const scenes = [
+  ['entryHeading', 'entryBody'], ['shiftHeading', 'shiftBody'], ['approvalHeading', 'approvalBody'],
+  ['payrollHeading', 'payrollBody'], ['paydayHeading', 'paydayBody']
+] as const

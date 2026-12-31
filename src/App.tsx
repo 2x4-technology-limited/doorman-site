@@ -1,0 +1,53 @@
+import {useEffect, useMemo, useState} from 'react'
+import {chapters, initialLanguage, saveLanguage, translator} from './locale'
+import {Header, Controls} from './Controls'
+import {Hero} from './tour/Hero'
+import {Scenes, darkness, stageColors} from './tour/Scenes'
+import {useTour} from './tour/useTour'
+import {END} from './tour/timeline'
+import {Waitlist, useSignup} from './Waitlist'
+
+export function App() {
+  const tour = useTour()
+  const {p,reading,chapter,playback}=tour
+  const [language, setLanguage] = useState(initialLanguage)
+  const t = useMemo(()=>translator(language),[language])
+  const form=useSignup()
+  const dark = darkness(reading?chapter:p)>.51
+
+  useEffect(()=>{
+    document.documentElement.lang=language
+    document.title='Doorman · '+t('heading1')+(language==='en'?' ':'')+t('heading2').replace(/[.。]$/,'')
+  },[language,t])
+  useEffect(()=>{
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#102a32':'#f7f5f0')
+  },[dark])
+  function start() {
+    if (reading) tour.go(1)
+    else tour.play()
+  }
+  function replay() {
+    tour.go(0,true)
+    if (!reading) tour.play()
+  }
+  const scene = (position:number) => <>
+    {position<.58 && <Hero p={position} t={t} start={start} reading={reading}/>}
+    {position>.3 && position<5.97 && <Scenes p={position} t={t}/>}
+    {position>5.36 && <Waitlist p={position} t={t} form={form} replay={replay}/>}
+  </>
+  return <div className={'site'+(dark?' dark':'')+(reading?' reading':'')} data-playback={playback} data-chapter={chapter}>
+    <Header t={t} tour={tour} language={language} change={value=>{saveLanguage(value);setLanguage(value)}}/>
+    {reading ?
+      <main id="stage">
+        {chapters.map((name,i)=><div key={name} className="stage reader-stage" id={'read-'+i} tabIndex={-1}
+          style={stageColors(i)}>{scene(i)}</div>)}
+      </main> :
+      <main className="runway">
+        <div className="stage" id="stage" style={stageColors(p)}>{scene(p)}</div>
+      </main>}
+    <Controls tour={tour} t={t}/>
+    <div role="status" className="sr-only" aria-live="polite" aria-atomic="true">
+      {!reading && (chapter+1)+' / '+(END+1)+' '+t(chapters[chapter])}
+    </div>
+  </div>
+}

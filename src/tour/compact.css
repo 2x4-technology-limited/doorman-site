@@ -1,0 +1,56 @@
+@media (max-aspect-ratio: 5/4), (max-width:750px) and (orientation:portrait) {
+  .scene-model {
+    font-size:min(2.57vw,1.33dvh,16px);
+    --reader-dx:-3.75em; --reader-dy:-3.35em;
+    --sheet-x:50%; --sheet-y:calc(var(--middle) + 1.7em * var(--review));
+    --sheet-w:34em; --sheet-h:34em; --num-size:1.82em; --time-dx:11.94em;
+    --time-y:calc(var(--sheet-y) - 5.7225em);
+    --pay-dy:-1em; --pay-dx:.24em; --receipt-width:34em;
+  }
+  .pass { top:calc(var(--middle) + 9.45em); left:calc(50% + 3.25em); }
+  .staff-card { font-size:.805em; }
+  .reader { width:23em; }
+  .reader-pad { bottom:5.8em; }
+  .approval-window { width:36.45em; height:41.13em; }
+  .review-frame .frame-bar, .review-frame .sidebar { display:none; }
+  .review-head { height:4.95em; padding:0 1.6em; }
+  .review-head strong { font-size:1.49em; }
+  .review-head div { font-size:1.03em; }
+  .time-header { height:6.8em; padding-inline:1.52em; gap:.8em; }
+  .time-header>.employee { font-size:.84em; }
+  .time-header>span { font-size:1.08em; display:flex; opacity:max(0,1 - var(--ready)*3); position:absolute; right:1.47em; }
+  .time-header>span svg { display:none; }
+  .approval-state { margin-left:auto; font-size:1.2em; opacity:max(0, var(--ready) * 2 - 1); }
+  .time-columns { padding:0 1.11em; top:8.32em; }
+  .time-columns span { font-size:1.04em; }
+  .time-columns>div { height:4.55em; }
+  .time-columns:lang(zh)>div:nth-child(3) strong { font-size:1.29em; line-height:1.82; }
+  .minutes:lang(zh) strong { font-size:1.54em; }
+  .ruler { left:2.91em; right:2.91em; top:14.9em; }
+  .ruler-ticks i:nth-child(even) { opacity:0; }
+  .hourmarks { font-size:.93em; margin-top:.67em; }
+  .day-line { margin-top:1.25em; height:1.6em; }
+  .shift-foot { font-size:1.02em; gap:1.12em; margin-top:3.74em; }
+  .shift-foot span { gap:.39em; }
+  .finish-time { font-size:1.04em; }
+  .time-footer { height:6.15em; padding-inline:1.66em; }
+  .time-footer>div { font-size:1.15em; display:block; }
+  .time-footer>div svg { display:none; }
+  .time-footer strong { display:block; margin:.3em 0 0; }
+  .time-confirm { font-size:1.21em; }
+  .approve-buttons { right:1.45em; gap:.55em; }
+  .approve-buttons>span,.approve-buttons>strong { font-size:1.14em; }
+  .leaf { display:none; }
+  .pay-sheet { box-shadow:0 0 0 calc(.39em * (1 - var(--fold))) #e0e6e3; border-radius:var(--radius); }
+  .paper-head, .pay-line, .pay-total { padding-inline:1.75em; }
+  .paper-head>div:first-child strong { font-size:1.5em; }
+  .paper-head .employee { font-size:.8em; }
+  .paper-head>div+div>span { font-size:1.06em; }
+  .pay-line div, .pay-total span { font-size:1.33em; }
+  .pay-line strong { font-size:1.51em; }
+  .pay-ot strong { font-size:1.72em; }
+  .pay-ot span { font-size:1.51em; }
+  .pay-total div { font-size:1.34em; }
+  .pay-total strong { font-size:1.93em; }
+  .paid-stamp { right:1.59em; }
+}

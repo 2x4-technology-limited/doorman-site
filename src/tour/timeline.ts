@@ -1,0 +1,47 @@
+export const END = 6
+export const chapterIds = ['home', 'clock-in', 'timesheet', 'approval', 'payroll', 'payslip', 'waitlist']
+export const clamp = (x: number, min=0, max=1) => Math.min(max, Math.max(min, x))
+export const lerp = (a:number, b:number, t:number) => a + (b - a) * t
+export function ease(t:number) { return t * t * (3 - 2 * t) }
+export const span = (p:number, a:number, b:number) => ease(clamp((p - a) / (b - a)))
+export const envelope = (p:number, a:number, b:number, c:number, d:number) =>
+  span(p, a, b) * (1 - span(p, c, d))
+
+// Finish a gesture in its direction of travel, ignoring tiny trackpad movements.
+export function restingChapter(p:number, direction:number) {
+  const offset = p - Math.floor(p)
+  return clamp(Math.floor(p) + Number(offset >= (direction > 0 ? .095 : .905)),0,END)
+}
+
+export function pose(p:number, ...points: [number,number][]) {
+  let [time,value] = points[0]
+  if (p <= time) return value
+  for (const [end,target] of points.slice(1)) {
+    if (p <= end) return lerp(value,target,span(p,time,end))
+    time = end
+    value = target
+  }
+  return value
+}
+
+// The stages dwell where a label or a number needs to be read.
+// Each tuple is an absolute position and the time taken to reach it.
+export const track = [
+  [.58, 1900], [.78, 950], [1, 700], [1, 1800],
+  [1.52, 1600], [1.72, 1500], [2, 1350], [2, 2500],
+  [2.62, 1750], [2.72, 1100], [3, 1250], [3, 2000],
+  [3.58, 1600], [3.77, 1100], [4, 1200], [4, 2250],
+  [4.65, 1850], [5, 900], [5, 2650],
+  [5.55, 1250], [6, 1600],
+] as const
+
+export function amountAt(p: number) {
+  const overtime = Math.round(span(p,3.68,3.97) * 135)
+  const base = 24000
+  const gross = base + overtime
+  const deductions = 1206.75
+  return { overtime, base, gross, deductions, net: gross - deductions }
+}
+
+const formatter = new Intl.NumberFormat('en-HK', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+export const money = (amount: number) => formatter.format(amount)

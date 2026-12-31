@@ -1,0 +1,148 @@
+import {test,expect,type Page} from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+function button(page:Page,name:string) {
+  return page.getByRole('button',{name,exact:true})
+}
+function go(page:Page,chapter='home') {
+  return page.goto('./#'+chapter)
+}
+
+test('animation, pause, language, resume and manual control',async({page})=>{
+  await go(page)
+  await expect(page.getByRole('heading',{level:1})).toHaveText('From clock-in to payday.')
+  await button(page,'See how Doorman works').click()
+  await button(page,'Pause tour').click()
+  const position=await page.evaluate(()=>scrollY)
+  await button(page,'Language · English').click()
+  await button(page,'繁體中文').click()
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-HK')
+  expect(await page.evaluate(()=>scrollY)).toEqual(position)
+  await button(page,'繼續導覽').click()
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','playing')
+  await page.mouse.move(480,410)
+  await page.mouse.wheel(0,370)
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','idle')
+  await expect(page).toHaveURL(/#clock-in$/)
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-HK')
+  await expect(page.getByRole('heading',{name:'一拍卡，就記下上班時間。'})).toBeVisible()
+})
+
+test('all seven chapters are keyboard accessible and retain the example',async({page})=>{
+  await go(page,'timesheet')
+  await expect(page.locator('.shared-time')).toHaveText('09:00')
+  await expect(page.locator('.minutes')).toHaveText('45 min')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.approval-state')).toHaveText('Approved')
+  await button(page,'Payday').click()
+  await expect(page.locator('.pay-total strong')).toHaveText('22,928.25')
+  await expect(page.locator('.pay-ot strong')).toHaveText('135.00')
+  await expect(page.locator('.minutes')).toHaveText('45 min')
+  await button(page,'Waitlist').click()
+  await expect(page.getByRole('heading',{name:'Coming soon.'})).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('textbox')).toBeFocused()
+  await button(page,'Replay tour').click()
+  await expect(button(page,'Pause tour')).toBeVisible()
+  await button(page,'Overview').click()
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
+})
+
+test('reading mode honors reduced motion with all scenes and a single form',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await go(page)
+  await expect(page.locator('.reader-stage')).toHaveCount(7)
+  await expect(page.getByRole('textbox')).toHaveCount(1)
+  await button(page,'See how Doorman works').click()
+  await expect(page.locator('#read-1')).toBeInViewport()
+  await button(page,'FAQ').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await button(page,'Approval').click()
+  await expect(page.locator('#read-3')).toBeInViewport()
+  await button(page,'How it works').click()
+  await button(page,'View animation').click()
+  await expect(page.locator('.site')).toHaveAttribute('data-chapter','3')
+  await expect(page.locator('.reader-stage')).toHaveCount(0)
+})
+
+test('the confirmation needs an acknowledged save and retries retain the email',async({page})=>{
+  let posts=0
+  await page.route('https://script.google.com/**',route=>{
+    posts++
+    if(posts===1)return route.abort('failed')
+    return route.fulfill({status:200,json:{result:'saved'},headers:{'Access-Control-Allow-Origin':'*'}})
+  })
+  await go(page,'waitlist')
+  const field=page.getByRole('textbox')
+  await field.fill('wrong')
+  await field.press('Enter')
+  await expect(page.getByRole('alert')).toHaveText('Enter a valid email address.')
+  expect(posts).toBe(0)
+  await field.fill('visitor@example.test')
+  await field.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('couldn’t confirm')
+  await expect(field).toHaveValue('visitor@example.test')
+  await button(page,'Try again').click()
+  await expect(page.getByText('You’re on the list.')).toBeVisible()
+  expect(posts).toBe(2)
+  await button(page,'Language · English').click()
+  await button(page,'简体中文').click()
+  await expect(page.getByText('你已加入等候名单。')).toBeVisible()
+})
+
+test('Hong Kong defaults to Traditional Chinese on first visit',async({browser,baseURL})=>{
+  const context=await browser.newContext({timezoneId:'Asia/Hong_Kong',baseURL})
+  const page=await context.newPage()
+  await go(page)
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-HK')
+  await context.close()
+})
+
+for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1280,720],[1920,1080]]) {
+  test('responsive product screens at '+width+'×'+height,async({page})=>{
+    await page.setViewportSize({width,height})
+    const exceptions:string[]=[]
+    page.on('pageerror',error=>exceptions.push(error.message))
+    const checks=[
+      ['home','.start'],['clock-in','.staff-card'],['timesheet','.timesheet'],
+      ['approval','.approval-window'],['payroll','.pay-sheet'],['payslip','.pay-sheet'],['waitlist','.email-row'],
+    ]
+    for(const [hash,selector] of checks) {
+      await go(page,hash)
+      await expect(page.locator(selector)).toBeInViewport({ratio:.99})
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
+      if(hash==='timesheet') {
+        const positions=await page.locator('.shared-time span,.time-columns strong,.minutes strong')
+          .evaluateAll(items=>items.map(item=>{const r=item.getBoundingClientRect();return r.y+r.height/2}))
+        expect(positions).toHaveLength(4)
+        expect(Math.max(...positions)-Math.min(...positions)).toBeLessThan(2)
+      }
+    }
+    expect(exceptions).toEqual([])
+  })
+}
+
+test('mobile menu language choices and launch form',async({page})=>{
+  await page.setViewportSize({width:360,height:710})
+  await go(page,'payroll')
+  await button(page,'Open menu').click()
+  await button(page,'简体中文').click()
+  await expect(page.getByRole('heading',{name:'把加班时间计入薪资。'})).toBeVisible()
+  await expect(page.locator('.pay-ot')).toContainText('加班费')
+  await button(page,'打开菜单').click()
+  await button(page,'加入等候名单').click()
+  await expect(page.getByRole('textbox')).toBeInViewport()
+})
+
+test('no serious automated accessibility findings on the main entry points',async({page})=>{
+  for(const chapter of ['home','payroll','waitlist']) {
+    await go(page,chapter)
+    await page.evaluate(()=>document.fonts.ready)
+    const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()
+    const issues=violations.filter(v=>v.impact==='critical'||v.impact==='serious')
+    expect(issues.map(({id,nodes})=>[id,nodes.map(n=>n.target)])).toEqual([])
+  }
+})
