@@ -21,6 +21,10 @@ function maxScroll() {
   return Math.max(1, height - document.documentElement.clientHeight)
 }
 function position() { return clamp(scrollY / maxScroll()) * END }
+// On mobile JOHN CRM temporarily fixes the body at its saved scroll offset.
+function chatLocksScroll() {
+  return document.body.style.position==='fixed' && !!document.querySelector('[data-johncrm-chat][data-lenis-prevent]')
+}
 
 function saveChapter(n:number) {
   if (location.hash !== '#' + chapterIds[n]) history.replaceState(null,'','#' + chapterIds[n])
@@ -142,9 +146,17 @@ export function useTour() {
 
   useEffect(() => { if (reduced) setReading(true) }, [reduced])
   useLayoutEffect(() => {
+    // Reload at the linked chapter, even if the last scroll was mid-transition.
+    const restoration = history.scrollRestoration
+    history.scrollRestoration = 'manual'
     const byHash = () => {
       const target = chapterIds.indexOf(location.hash.slice(1))
-      if (target !== -1) go(target,true,false)
+      if (target === -1) return
+      // A queued resize must not restore the old chapter after navigation.
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = 0
+      go(target,true,false)
+      last = position()
     }
     let measureFrame = 0
     let resizeFrame = 0
@@ -156,7 +168,7 @@ export function useTour() {
       window.clearTimeout(settle.current)
       if (held || reading || program.current) return
       settle.current = window.setTimeout(()=>{
-        if (held || program.current || document.hidden || document.querySelector('dialog[open]')) return
+        if (held || program.current || document.hidden || chatLocksScroll() || document.querySelector('dialog[open]')) return
         const here = position()
         const target = restingChapter(here,direction)
         if (Math.abs(here-target)>.003) go(target)
@@ -165,6 +177,7 @@ export function useTour() {
     }
     const readPosition = () => {
       measureFrame = 0
+      if (chatLocksScroll()) return
       if (reading) {
         const mid = innerHeight * .55
         let current = 0
@@ -192,6 +205,7 @@ export function useTour() {
       const keepFooter = atFooterEnd
       resizeFrame = requestAnimationFrame(()=>{
         resizeFrame=0
+        if (chatLocksScroll()) return
         // Keep the native scroll offset in sync even during a pause or a dwell.
         const progress = program.current?.progress ?? before
         const limit = maxScroll()
@@ -211,7 +225,7 @@ export function useTour() {
     }
     function touch(event:TouchEvent) {
       held=true
-      if (!(event.target as Element).closest('button,a,input,select,summary,dialog')) interrupt()
+      if (!(event.target as Element).closest('button,a,input,select,summary,dialog,[data-johncrm-chat]')) interrupt()
     }
     const release = () => {
       if (!held) return
@@ -220,7 +234,7 @@ export function useTour() {
     }
     function key(event:KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
-          (event.target as Element).closest('input,textarea,select,dialog,[role=menu]')) return
+          (event.target as Element).closest('input,textarea,select,dialog,[role=menu],[data-johncrm-chat]')) return
       if (!reading && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
         event.preventDefault()
         go(Math.round(position()) + (event.key === 'ArrowRight' ? 1 : -1))
@@ -245,6 +259,7 @@ export function useTour() {
     window.addEventListener('hashchange',byHash)
     document.addEventListener('visibilitychange',visible)
     return () => {
+      history.scrollRestoration = restoration
       stop()
       cancelAnimationFrame(measureFrame)
       cancelAnimationFrame(resizeFrame)

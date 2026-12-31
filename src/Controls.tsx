@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState, type ReactNode} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState, type ReactNode} from 'react'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpen, CalendarRange, Check, ChevronDown,
   CirclePlay, Clock3, FileText, Landmark, Menu, Pause, Play, X
@@ -125,6 +125,39 @@ export function Footer({t}:{t:Translate}) {
   </footer>
 }
 
+function ChatLauncher({pause}:{pause:Tour['pause']}) {
+  const slot=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    const container=slot.current!
+    // The async embed appends its host to body once it has fetched its settings.
+    // Move it once so the launcher follows the sticky controls past the footer.
+    const inserted=new MutationObserver(attach)
+    const opened=new MutationObserver(([change])=>{
+      if ((change.target as HTMLElement).hasAttribute('data-lenis-prevent')) pause()
+    })
+    const resized=new ResizeObserver(([entry])=>{
+      container.style.setProperty('--chat-scale',String(entry.contentRect.width/56))
+    })
+    function attach() {
+      const host=document.querySelector<HTMLElement>('[data-johncrm-chat]')
+      if (!host) return
+      inserted.disconnect()
+      container.append(host)
+      opened.observe(host,{attributeFilter:['data-lenis-prevent']})
+      resized.observe(container)
+    }
+    inserted.observe(document.body,{childList:true})
+    attach()
+    return ()=>{
+      inserted.disconnect()
+      opened.disconnect()
+      resized.disconnect()
+      if (container.firstElementChild) document.body.append(container.firstElementChild)
+    }
+  },[pause])
+  return <div ref={slot} className="chat-slot"/>
+}
+
 export function Controls({tour,t}:{tour:Tour;t:Translate}) {
   const {p,chapter,go,playback,reading}=tour
   const active = playback!=='idle'
@@ -146,6 +179,7 @@ export function Controls({tour,t}:{tour:Tour;t:Translate}) {
       </div>
     </nav>
     <div className="tour-buttons">
+      <ChatLauncher pause={tour.pause}/>
       {paused && <button className="back-step" onClick={()=>go(chapter-1)} aria-label={t('prev')}><ArrowLeft/></button>}
       <button id="pause" className="advance" onClick={advance} aria-label={title}>
         {active ? paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/> : last?<ArrowUp/>:<ArrowDown/>}

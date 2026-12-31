@@ -9,7 +9,8 @@
   /* The front and back change shape, but the metal stays one phone thick. */
   --thickness:calc(var(--phone-size) * .95);
   position:absolute; width:var(--case-w); height:var(--case-h);
-  left:calc(var(--phone-x) * (1 - var(--travel)) + (50% + var(--reader-dx)) * var(--travel));
+  --phone-limit:calc(100% - var(--gutter) - var(--advance-size) - 12px - 5 * var(--phone-size));
+  left:calc(min(var(--phone-x),var(--phone-limit)) * (1 - var(--travel)) + (50% + var(--reader-dx)) * var(--travel));
   top:calc(var(--phone-y) * (1 - var(--travel)) + (var(--middle) + var(--reader-dy)) * var(--travel));
 }
 .device-entry,.device-shadow,.chassis,.panel { position:absolute; inset:0; }
@@ -189,8 +190,9 @@
 }
 @media(max-width:850px) and (orientation:portrait), (max-aspect-ratio:1/1) {
   .device {
-    --phone-x:min(74%,61dvh); --phone-y:69.7%;
-    --phone-size:min(3.86vw,1.81dvh);
+    --phone-limit:100%; --phone-x:min(74%,61dvh);
+    --phone-size:min(3.86vw,1.81dvh,calc((51dvh - var(--control-space)) / 20));
+    --phone-y:min(69.7%,calc(100% - var(--control-space) - 10 * var(--phone-size)));
   }
 }
 @media(max-height:540px) and (orientation:landscape) {

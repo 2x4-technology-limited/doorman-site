@@ -28,7 +28,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser tests serve the built site on port 4192 and intercept signups. Tests use synthetic addresses without contacting the production list. A manual submission from the development site **does** reach the live endpoint.
+The browser tests serve the built site on port 4192 and intercept signups and the chat script. Tests use synthetic addresses without contacting the production list. Manual signups and messages from the development site **do** reach the live services.
 
 To check the tour, touch controls and accessibility in all three browser engines, also run
 
@@ -58,9 +58,15 @@ After pushing a reviewed change to `main`, run `npm run publish:pages` from a cl
 
 The [GitHub Actions workflow](.github/workflows/pages.yml) is available if the repository later uses Actions for publishing. Select GitHub Actions in Pages settings before switching to that workflow.
 
+## Website chat
+
+The public JOHN CRM WebChat snippet in [index.html](index.html) connects the site to the Doorman workspace. Manage the greeting and appearance under Configurations → WebChat and edit visitor answers under Knowledge Base → Everyone. The widget keeps chat history in browser storage. Opening chat pauses guided playback.
+
+[Controls.tsx](src/Controls.tsx) places the launcher above the chapter arrow. When updating the widget, check its closed size, fixed offsets and open state against [style.css](src/style.css). Test typing and closing chat on a phone without submitting a message.
+
 ## Waitlist maintenance
 
-The form posts the address to a public Apps Script web app without Google credentials. The response contains only a status. The browser confirms success after reading `saved`. A duplicate receives the same confirmation without changing the original timestamp. Failed requests keep the email in the form for retry. The browser stores only the language preference.
+The form posts the address to a public Apps Script web app without Google credentials. The response contains only a status. The browser confirms success after reading `saved`. A duplicate receives the same confirmation without changing the original timestamp. Failed requests keep the email in the form for retry. The form does not store the email in browser storage.
 
 The spreadsheet and live deployment are managed separately from Pages. Keep the Sheet restricted. Use a tab named `Waitlist` with **Email address** and **Signup date (HKT)** in A1 and B1, and set the spreadsheet time zone to Hong Kong. The script uses a lock for concurrent writes, exact text matching for duplicates, a hidden field and a best-effort burst limit. Apps Script service quotas still apply.
 

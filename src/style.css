@@ -38,6 +38,7 @@ svg { display:block; flex-shrink:0; }
   --page:var(--cream); --control:var(--blue); --control-fg:#fff;
   --gutter:4.42vw; --edge:max(2.5dvh,env(safe-area-inset-bottom)); --topbar:88px;
   --advance-size:clamp(44px,min(4.42vw,7dvh),65px);
+  --control-space:calc(var(--edge) + 2 * var(--advance-size) + 24px);
   --action-height:51.5px; --action-font:13px; --action-pad:22px;
   --footer-peek:clamp(0px,100svh - 536px,133px);
 }
@@ -188,21 +189,47 @@ details p { line-height:1.6; font-size:15px; color:#50676d; padding:0 2em 1.3em 
 .chapter-links i { width:1.07em; height:1.5px; background:currentColor; opacity:.24; transition:opacity .2s; }
 .chapter-links button[aria-current=step] i,.chapter-links button:is(:focus-visible,:hover) i { opacity:.94; }
 .chapter-links button span, .advance span {
-  position:absolute; left:50%; bottom:100%; opacity:0; pointer-events:none;
+  position:absolute; opacity:0; pointer-events:none;
   font-size:12px; white-space:nowrap; padding:8px 12px; border-radius:6px; background:var(--cta); color:var(--cta-fg);
-  transform:translate(-50%,5px); transition:transform .25s var(--ease),opacity .25s;
+  transition:transform .25s var(--ease),opacity .25s;
 }
+.chapter-links button span { left:50%; bottom:100%; transform:translate(-50%,5px); }
 .chapter-links button:is(:focus-visible,:hover) span { opacity:1; transform:translate(-50%,0); }
 .tour-buttons { bottom:var(--edge); right:var(--gutter); display:flex; align-items:center; gap:14px; }
+.chat-slot {
+  position:absolute; right:0; bottom:calc(100% + 12px);
+  width:var(--advance-size); height:var(--advance-size); pointer-events:none;
+  --chat-right:28px; --chat-bottom:28px;
+}
+/* The widget positions its 56px launcher inside a closed shadow root. Cancel
+   its fixed insets only while closed so the open panel keeps its viewport. */
+.chat-slot [data-johncrm-chat] {
+  position:absolute; right:0; bottom:0; width:0; height:0; pointer-events:auto;
+}
+.chat-slot [data-johncrm-chat]:not([data-lenis-prevent]) {
+  transform:scale(var(--chat-scale,1)) translate(var(--chat-right),var(--chat-bottom));
+}
+.tour-dock:has([data-johncrm-chat][data-lenis-prevent]) { z-index:13; }
+@media(max-width:640px) {
+  .chat-slot {
+    --chat-right:max(16px,env(safe-area-inset-right));
+    --chat-bottom:max(16px,env(safe-area-inset-bottom));
+  }
+  /* Keep the full-screen sheet from extending the page as it collapses. */
+  .chat-slot:has([data-johncrm-chat]:not([data-lenis-prevent])) {
+    overflow:clip; overflow-clip-margin:18px;
+  }
+}
 .advance,.back-step {
-  display:grid; place-items:center; position:relative; border-radius:50%; color:var(--control-fg);
+  display:grid; place-items:center; border-radius:50%; color:var(--control-fg);
   background:color-mix(in srgb,var(--control),var(--cta) var(--hover-fill,0%));
   width:var(--advance-size); height:auto; aspect-ratio:1;
   transition:--hover-fill 220ms ease;
 }
 .advance svg,.back-step svg { width:42%; height:42%; stroke-width:1.75; }
-.advance span { bottom:calc(100% + 11px); left:auto; right:0; transform:translate(0,5px); }
-.advance:is(:focus-visible,:hover) span { opacity:1; transform:translateY(0); }
+/* Anchor to the button group so the label also clears the back button when paused. */
+.advance span { top:50%; right:calc(100% + 12px); transform:translate(5px,-50%); }
+.advance:is(:focus-visible,:hover) span { opacity:1; transform:translate(0,-50%); }
 .back-step { width:42px; background:var(--page); color:var(--control); }
 .progress-line { position:fixed; z-index:5; bottom:0; left:0; right:0; height:2px; background:var(--control); transform-origin:left; }
 

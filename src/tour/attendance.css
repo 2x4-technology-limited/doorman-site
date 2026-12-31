@@ -12,6 +12,9 @@
   --deep-shadow:0 2.6em 5em -2.3em #09161966,0 1.2em 1.8em -1.6em #0f1c2177,0 0 0 1px #202d3112;
   --card:#fffefa;
 }
+@media (5/4 < aspect-ratio < 3/2) {
+  .scene-model { --middle:min(59.65%,calc(100% - var(--control-space) - 21.5em)); }
+}
 .pass, .timesheet, .approval-window, .shared-time, .minutes, .pay-sheet, .pay-shadow {
   position:absolute; left:50%; top:var(--middle);
 }

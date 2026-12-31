@@ -4,9 +4,53 @@ import AxeBuilder from '@axe-core/playwright'
 function button(page:Page,name:string) {
   return page.getByRole('button',{name,exact:true})
 }
-function go(page:Page,chapter='home') {
+async function go(page:Page,chapter='home') {
+  // Keep automated test visits out of the live WebChat workspace.
+  if(page.url()==='about:blank') {
+    await page.route('https://app.johncrm.com/widget/chat.js',route=>route.fulfill({contentType:'text/javascript',body:''}))
+  }
   return page.goto('./#'+chapter)
 }
+
+test('a queued resize keeps the new chapter when navigating',async({page})=>{
+  await go(page,'clock-in')
+  await expect(page.locator('.staff-card')).toBeInViewport()
+  await page.evaluate(async()=>{
+    window.dispatchEvent(new Event('resize'))
+    history.replaceState(null,'','#timesheet')
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  })
+  await expect(page.locator('.timesheet')).toBeInViewport()
+})
+
+test('the chapter tooltip sits left of the arrow and chat pauses playback',async({page})=>{
+  await go(page)
+  const arrow=page.locator('.advance')
+  const tip=arrow.locator('span')
+  await arrow.hover()
+  await expect(tip).toHaveCSS('opacity','1')
+  const label=await tip.boundingBox()
+  const control=await arrow.boundingBox()
+  expect(label!.x+label!.width).toBeLessThan(control!.x)
+  expect(label!.y+label!.height/2).toBeCloseTo(control!.y+control!.height/2,0)
+
+  // Simulate the asynchronously inserted widget host and its open state.
+  await page.evaluate(()=>{
+    const host=document.createElement('div')
+    host.setAttribute('data-johncrm-chat','')
+    host.tabIndex=-1
+    document.body.append(host)
+  })
+  const chat=page.locator('.chat-slot [data-johncrm-chat]')
+  await expect(chat).toHaveCount(1)
+  await button(page,'See how Doorman works').click()
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','playing')
+  await chat.evaluate(el=>el.setAttribute('data-lenis-prevent',''))
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','paused')
+  await chat.press('ArrowRight')
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','paused')
+})
 
 for(const [width,height] of [[1280,720],[390,844]]) {
   test('the reader keeps the slim phone edge through the turn at '+width+'×'+height,async({page})=>{
@@ -228,6 +272,12 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1280,720]
     for(const [hash,selector] of checks) {
       await go(page,hash)
       await expect(page.locator(selector)).toBeInViewport({ratio:.99})
+      const chat=await page.locator('.chat-slot').boundingBox()
+      const arrow=await page.locator('.advance').boundingBox()
+      expect(chat!.x+chat!.width/2).toBeCloseTo(arrow!.x+arrow!.width/2,0)
+      expect(chat!.y+chat!.height).toBeLessThan(arrow!.y)
+      const scene=await page.locator(hash==='home'?'.device':selector).boundingBox()
+      expect(scene!.y+scene!.height<=chat!.y || scene!.x+scene!.width<=chat!.x,hash).toBeTruthy()
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
       if(hash==='clock-in' && width<=height) {
         const tick=await page.locator('.reader-pad .lucide-check').boundingBox()
