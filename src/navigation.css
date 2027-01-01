@@ -15,8 +15,9 @@
   transition:background-color 180ms ease;
 }
 .drop-items a:not(.solid):is(:hover,:focus-visible,[aria-current=page]) { background:#edf3f1; }
-.drop-items a:not(.solid) svg { color:var(--blue); }
-.drop-methods .drop-items svg { width:19px; height:19px; stroke-width:1.6; }
+:is(.drop-features,.drop-methods) .drop-items svg {
+  width:19px; height:19px; stroke-width:1.6; color:var(--blue);
+}
 .topbar .planned-label {
   margin-inline-start:auto; padding:3px 8px; border-radius:6px;
   color:#526568; background:#e9edeb; font-size:11px; font-weight:500;

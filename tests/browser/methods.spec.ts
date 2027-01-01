@@ -101,7 +101,7 @@ for(const example of examples) {
   })
 }
 
-test('all desktop menus share padding, spacing and row heights',async({page})=>{
+test('desktop menus share spacing and the Features and Clock-in methods icons match',async({page})=>{
   // Features uses buttons on the homepage and links on method pages.
   for(const url of ['/',path('card')]) {
     await page.goto(url)
@@ -114,6 +114,13 @@ test('all desktop menus share padding, spacing and row heights',async({page})=>{
       const heights=await items.locator('button,a').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().height))
       expect(heights.length).toBeGreaterThan(0)
       expect(new Set(heights)).toEqual(new Set([43]))
+      if(selector!=='.drop-language') {
+        const icons=await items.locator('svg').evaluateAll(nodes=>nodes.map(node=>{
+          const {width,height,stroke,strokeWidth}=getComputedStyle(node)
+          return [width,height,stroke,parseFloat(strokeWidth)]
+        }))
+        expect(icons).toEqual(heights.map(()=>['19px','19px','rgb(33, 109, 137)',1.6]))
+      }
       await page.keyboard.press('Escape')
     }
   }
