@@ -117,7 +117,9 @@ svg { display:block; flex-shrink:0; }
 .drop-trigger[aria-expanded=true] svg { transform:rotate(180deg); }
 .drop-items {
   position:absolute; left:-18px; top:calc(100% + 6px); min-width:193px; width:max-content; max-width:90vw;
-  padding:5px; border-radius:14px; background:#fffefa; color:#253d43;
+  display:flex; flex-direction:column; gap:6px; padding:10px;
+  max-height:calc(100dvh - var(--topbar) - 14px); overflow:auto; overscroll-behavior:contain;
+  border-radius:14px; background:#fffefa; color:#253d43;
   box-shadow:0 18px 36px -10px #112b3329,0 4px 10px #102a3208;
   animation:open .27s var(--ease) both;
 }
@@ -128,7 +130,6 @@ svg { display:block; flex-shrink:0; }
 }
 .drop-items button:not(.solid):hover, .drop-items button[aria-pressed=true] { color:#15566b; background:#eaf1f1; }
 .drop-items svg { width:17px; height:17px; stroke-width:1.76; }
-:is(.drop-language,.drop-methods) .drop-items { display:flex; flex-direction:column; gap:6px; padding:10px; }
 .drop-language .drop-items { left:auto; right:-15px; min-width:184px; }
 .drop-language .drop-items button { justify-content:space-between; }
 .drop-items button[aria-pressed=false]:hover { background:#f2f3ef; color:var(--ink); }

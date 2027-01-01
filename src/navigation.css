@@ -9,10 +9,7 @@
 .header-end .tour-mode svg { width:19px; height:19px; stroke-width:1.65; }
 .header-end .tour-mode span { display:none; }
 
-.drop-methods .drop-items {
-  min-width:252px;
-  max-height:calc(100dvh - var(--topbar) - 14px); overflow:auto; overscroll-behavior:contain;
-}
+.drop-methods .drop-items { min-width:252px; }
 .drop-items a:not(.solid) {
   color:var(--deep); line-height:1.4;
   transition:background-color 180ms ease;

@@ -101,20 +101,22 @@ for(const example of examples) {
   })
 }
 
-test('desktop language and clock-in menus share padding, spacing and row heights',async({page})=>{
-  await page.goto('/')
-  const heights:number[]=[]
-  for(const selector of ['.drop-language','.drop-methods']) {
-    const drop=page.locator(selector)
-    await drop.locator('.drop-trigger').click()
-    const items=drop.locator('.drop-items')
-    await expect(items).toHaveCSS('padding','10px')
-    await expect(items).toHaveCSS('row-gap','6px')
-    heights.push(...await items.locator('button,a').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().height)))
-    await page.keyboard.press('Escape')
+test('all desktop menus share padding, spacing and row heights',async({page})=>{
+  // Features uses buttons on the homepage and links on method pages.
+  for(const url of ['/',path('card')]) {
+    await page.goto(url)
+    for(const selector of ['.drop-features','.drop-methods','.drop-language']) {
+      const drop=page.locator(selector)
+      await drop.locator('.drop-trigger').click()
+      const items=drop.locator('.drop-items')
+      await expect(items).toHaveCSS('padding','10px')
+      await expect(items).toHaveCSS('row-gap','6px')
+      const heights=await items.locator('button,a').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().height))
+      expect(heights.length).toBeGreaterThan(0)
+      expect(new Set(heights)).toEqual(new Set([43]))
+      await page.keyboard.press('Escape')
+    }
   }
-  expect(heights).toHaveLength(3+examples.length)
-  expect(new Set(heights).size).toBe(1)
 })
 
 for(const mobile of [false,true]) {
