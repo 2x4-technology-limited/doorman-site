@@ -9,7 +9,7 @@ import {Waitlist, useSignup} from './Waitlist'
 
 export function App() {
   const tour = useTour()
-  const {p,reading,chapter,playback}=tour
+  const {p,reading,chapter,playback,freeScroll}=tour
   const [language, setLanguage] = useState(initialLanguage)
   const t = useMemo(()=>translator(language),[language])
   const form=useSignup()
@@ -29,9 +29,11 @@ export function App() {
     else tour.play()
   }
   const scene = (position:number) => <>
-    {position<.58 && <Hero p={position} t={t} start={start} reading={reading}/>}
-    {position<5.97 && <Scenes p={position} t={t}/>}
-    {position>5.36 && <Waitlist p={position} t={t} form={form}/>}
+    {position<.58 && <Hero p={position} t={t} start={start} reading={reading} freeScroll={freeScroll}/>}
+    {(freeScroll ? chapter!==END : position<5.97) &&
+      <Scenes p={position} t={t} caption={freeScroll?chapter:undefined}/>}
+    {(freeScroll ? chapter===END : position>5.36) &&
+      <Waitlist p={freeScroll?END:position} t={t} form={form}/>}
   </>
   return <div className={'site'+(dark?' dark':'')+(changing?' changing-theme':'')+(reading?' reading':'')} data-playback={playback} data-chapter={chapter}>
     <Header t={t} tour={tour} language={language} change={value=>{saveLanguage(value);setLanguage(value)}}/>
@@ -40,7 +42,7 @@ export function App() {
         {chapters.map((name,i)=><div key={name} className="stage reader-stage" id={'read-'+i} tabIndex={-1}
           style={stageColors(i)}>{scene(i)}</div>)}
       </main> :
-      <main className="runway">
+      <main className={tour.mobileLayout?'runway free-scroll':'runway'}>
         <div className="stage" id="stage" style={stageColors(p)}>{scene(p)}</div>
       </main>}
     <Controls tour={tour} t={t}/>

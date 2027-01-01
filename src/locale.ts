@@ -38,6 +38,7 @@ const messages = {
   nav: ['Navigation', '導覽', '导航'],
   close: ['Close', '關閉', '关闭'],
   openMenu: ['Open menu', '開啟選單', '打开菜单'],
+  closeMenu: ['Close menu', '關閉選單', '关闭菜单'],
   intro: ['Overview', '概覽', '概览'],
   clockIn: ['Clock in', '上班打卡', '上班打卡'],
   clockOut: ['Clock out', '下班打卡', '下班打卡'],

@@ -198,3 +198,7 @@
 @media(max-height:540px) and (orientation:landscape) {
   .device { --phone-size:2.66dvh; --phone-x:79%; --phone-y:56%; }
 }
+/* Keep the phone's raised corner clear of the early clock-in caption. */
+@media (orientation:landscape) {
+  .site[data-playback=idle] .free-scroll .device { translate:0 calc(6dvh * var(--edge-view)); }
+}

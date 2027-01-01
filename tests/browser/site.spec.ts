@@ -56,7 +56,9 @@ for(const [width,height] of [[1280,720],[390,844]]) {
   test('the reader keeps the slim phone edge through the turn at '+width+'×'+height,async({page})=>{
     await page.setViewportSize({width,height})
     await go(page)
-    const mid=await page.locator('.runway').evaluate(async runway=>{
+    await expect(page.locator('.phone-panel')).toBeVisible()
+    await expect(page.locator('.clock-panel')).toBeHidden()
+    const mid=await page.locator('.runway').evaluate(async (runway:HTMLElement)=>{
       const frame=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
       const body=runway.querySelector<HTMLElement>('.device')!
       const chassis=body.querySelector<HTMLElement>('.chassis')!
@@ -87,6 +89,7 @@ for(const [width,height] of [[1280,720],[390,844]]) {
     await expect(page.locator('.shared-time')).toHaveText('09:00')
     await expect(page.locator('.reader .wordmark, .reader .vents')).toHaveCount(0)
     await expect(page.locator('.reader-signal')).toBeVisible()
+    await expect(page.locator('.phone-panel')).toBeHidden()
     await expect(page.locator('.staff-card .wordmark')).toBeVisible()
   })
 }
@@ -272,6 +275,14 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1280,720]
     for(const [hash,selector] of checks) {
       await go(page,hash)
       await expect(page.locator(selector)).toBeInViewport({ratio:.99})
+      if (hash==='home') {
+        await expect(page.locator('.marquee-band,.feature-strip')).toHaveCount(0)
+        if (width<=height) {
+          const start=await page.locator('.start').boundingBox()
+          const preview=await page.locator('.desktop-host').boundingBox()
+          expect(start!.y+start!.height).toBeLessThan(preview!.y)
+        }
+      }
       const chat=await page.locator('.chat-slot').boundingBox()
       const arrow=await page.locator('.advance').boundingBox()
       expect(chat!.x+chat!.width/2).toBeCloseTo(arrow!.x+arrow!.width/2,0)
@@ -295,16 +306,181 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1280,720]
   })
 }
 
-test('mobile menu language choices and launch form',async({page})=>{
+test('mobile scroll stays between chapters in either direction and keeps a readable caption',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await go(page)
+  const distance=await page.locator('.runway').evaluate(el=>(el.clientHeight-innerHeight)/6)
+  expect(distance).toBeCloseTo(844,0)
+  for (const [progress,hash,heading] of [
+    [.3,'clock-in','One tap starts the day.'],
+    [1.56,'timesheet','Where did the extra time go?'],
+    [1.44,'clock-in','One tap starts the day.'],
+  ] as const) {
+    const offset=Math.round(progress*distance)
+    await page.evaluate(y=>window.scrollTo(0,y),offset)
+    await expect(page).toHaveURL(new RegExp('#'+hash+'$'))
+    await expect(page.locator('.caption')).toHaveCount(1)
+    await expect(page.locator('.caption h2')).toHaveText(heading)
+    await expect(page.locator('.caption')).toHaveCSS('opacity','1')
+    expect(await page.evaluate(()=>scrollY)).toBe(offset)
+  }
+  const before=await page.evaluate(()=>scrollY)
+  await page.setViewportSize({width:390,height:800})
+  await expect(page.locator('.runway')).toHaveCSS('height','5600px')
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  expect(await page.evaluate(()=>scrollY)).toBe(before)
+  await button(page,'Open menu').click()
+  await page.setViewportSize({width:800,height:390})
+  await button(page,'Close menu').click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect.poll(()=>page.evaluate(()=>scrollY/innerHeight)).toBeCloseTo(before/800,2)
+})
+
+test('the mobile waitlist and final caption never cover one another',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await go(page,'payslip')
+  for (const p of [5.55,5.45,5.62]) {
+    await page.evaluate(n=>window.scrollTo(0,n*innerHeight),p)
+    if (p>=5.5) {
+      await expect(page.getByRole('textbox')).toBeInViewport()
+      await expect(page.locator('.caption,.closing-stroke')).toHaveCount(0)
+    } else {
+      await expect(page.locator('.caption h2')).toHaveText('Right there on the payslip.')
+      await expect(page.locator('.launch')).toHaveCount(0)
+    }
+  }
+})
+
+test('a mobile swipe interrupts playback without a follow-up chapter jump',async({page,browserName})=>{
+  await page.setViewportSize({width:390,height:844})
+  await go(page)
+  await button(page,'See how Doorman works').click()
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','playing')
+  if (browserName==='chromium') {
+    const session=await page.context().newCDPSession(page)
+    const contact=(y:number)=>[{x:195,y}]
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:contact(600)})
+    for (const y of [560,520,480,440,400]) {
+      await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:contact(y)})
+    }
+    // Lift the finger after momentum has stopped.
+    await page.waitForTimeout(160)
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await session.detach()
+  } else {
+    await page.mouse.wheel(0,200)
+  }
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','idle')
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(120)
+  const offset=await page.evaluate(()=>scrollY)
+  // Cover the previous 260 ms snap delay plus the start of any animation.
+  await page.waitForTimeout(600)
+  expect(await page.evaluate(()=>scrollY)).toBe(offset)
+})
+
+test('mobile language changes keep the drawer open and persist on reload',async({page})=>{
   await page.setViewportSize({width:360,height:710})
   await go(page,'payroll')
   await button(page,'Open menu').click()
+  const selected=page.getByRole('dialog').getByRole('button',{pressed:true})
+  await expect(selected).toHaveText('EN')
   await button(page,'简体中文').click()
+  await expect(selected).toHaveText('简中')
+  await expect(page.getByRole('dialog',{name:'导航'})).toBeVisible()
+  await button(page,'关闭菜单').click()
+  await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading',{name:'把加班时间计入薪资。'})).toBeVisible()
   await expect(page.locator('.pay-ot')).toContainText('加班费')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-CN')
   await button(page,'打开菜单').click()
+  await expect(selected).toHaveText('简中')
   await button(page,'加入等候名单').click()
   await expect(page.getByRole('textbox')).toBeInViewport()
+})
+
+test('the drawer keeps keyboard focus and hands off to a chapter or the FAQ',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await go(page)
+  const open=button(page,'Open menu')
+  const drawer=page.getByRole('dialog',{name:'Navigation'})
+  await open.press('Enter')
+  await expect(page.locator('#mobile-navigation')).toBeInViewport({ratio:.99})
+  await expect(button(page,'English')).toBeFocused()
+  await button(page,'Join the waitlist').press('Tab')
+  await expect(button(page,'Close menu')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(button(page,'Join the waitlist')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await expect(open).toBeFocused()
+
+  await open.click()
+  const features=button(page,'Features')
+  await expect(features).toHaveAttribute('aria-expanded','false')
+  await features.click()
+  await expect(features).toHaveAttribute('aria-expanded','true')
+  await button(page,'Approvals').click()
+  await expect(drawer).toBeHidden()
+  await expect(page).toHaveURL(/#approval$/)
+  await expect(page.locator('.approval-state')).toHaveText('Approved')
+  await open.click()
+  await button(page,'FAQ').click()
+  await expect(drawer).toBeHidden()
+  await expect(page.getByRole('dialog',{name:'FAQ'})).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('drawer scrolling and swipe dismissal leave guided playback paused in place',async({page})=>{
+  await page.setViewportSize({width:568,height:320})
+  await go(page)
+  await button(page,'See how Doorman works').click()
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','playing')
+  await button(page,'Open menu').click()
+  const panel=page.locator('#mobile-navigation')
+  await expect(panel).toBeInViewport({ratio:.99})
+  await expect(page.locator('.site')).toHaveAttribute('data-playback','paused')
+  const paused=await page.evaluate(()=>scrollY)
+  await button(page,'Features').click()
+  // The short viewport should scroll inside the drawer without moving the tour.
+  await panel.hover()
+  await page.mouse.wheel(0,180)
+  await expect.poll(()=>panel.evaluate(el=>el.scrollTop)).toBeGreaterThan(0)
+  await page.keyboard.press('ArrowRight')
+  expect(await page.evaluate(()=>scrollY)).toBe(paused)
+  const touch={pointerType:'touch',isPrimary:true,pointerId:2,clientX:290,clientY:180}
+  await panel.dispatchEvent('pointerdown',touch)
+  await panel.dispatchEvent('pointermove',{...touch,clientX:430})
+  await panel.dispatchEvent('pointerup',{...touch,clientX:430})
+  await expect(panel).toBeHidden()
+  await expect(button(page,'Resume tour')).toBeVisible()
+  await button(page,'Open menu').click()
+  await expect(panel).toBeInViewport({ratio:.99})
+  await page.mouse.click(12,160)
+  await expect(panel).toBeHidden()
+  expect(await page.evaluate(()=>scrollY)).toBe(paused)
+})
+
+test('reduced motion disables drawer transitions and switching to desktop releases navigation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.setViewportSize({width:768,height:1024})
+  await go(page,'timesheet')
+  await button(page,'Open menu').click()
+  const panel=page.locator('#mobile-navigation')
+  await expect(panel).toHaveCSS('transition-duration','0s')
+  await button(page,'How it works').click()
+  await button(page,'View animation').click()
+  await expect(page.locator('.site')).toHaveAttribute('data-chapter','2')
+  await expect(page.locator('.runway')).toBeVisible()
+  await button(page,'Open menu').click()
+  await expect(panel).toBeVisible()
+  await page.setViewportSize({width:1280,height:720})
+  await expect(panel).toBeHidden()
+  await button(page,'Features').click()
+  await button(page,'Payslips').click()
+  await expect(page).toHaveURL(/#payslip$/)
+  await expect(page.locator('.pay-total strong')).toHaveText('22,928.25')
 })
 
 test('touch playback keeps its place during rotation and language changes',async({browser,browserName,baseURL})=>{
@@ -318,13 +494,17 @@ test('touch playback keeps its place during rotation and language changes',async
     await button(page,'See how Doorman works').tap()
     await expect(page.locator('.site')).toHaveAttribute('data-chapter','1')
     await button(page,'Pause tour').tap()
-    const position=()=>page.locator('.runway').evaluate(el=>scrollY/(el.offsetHeight-innerHeight))
+    const position=()=>page.locator('.runway').evaluate((el:HTMLElement)=>scrollY/(el.offsetHeight-innerHeight))
     const paused=await position()
     await page.setViewportSize({width:812,height:375})
     await expect.poll(position).toBeCloseTo(paused,2)
     await button(page,'Open menu').tap()
     await button(page,'繁體中文').tap()
+    await expect(button(page,'繁體中文')).toHaveAttribute('aria-pressed','true')
+    await button(page,'關閉選單').tap()
+    await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page.locator('.site')).toHaveAttribute('data-playback','paused')
+    await expect.poll(position).toBeCloseTo(paused,2)
     await button(page,'繼續導覽').tap()
     await expect(page.locator('.site')).toHaveAttribute('data-playback','playing')
     await page.setViewportSize(portrait)
@@ -333,7 +513,7 @@ test('touch playback keeps its place during rotation and language changes',async
     await expect(page.locator('.pay-total strong')).toHaveText('22,928.25')
     await button(page,'開啟選單').tap()
     await button(page,'简体中文').tap()
-    await button(page,'等候名单').tap()
+    await button(page,'加入等候名单').tap()
     await expect(page.getByRole('textbox',{name:'邮箱地址'})).toBeInViewport()
   } finally {
     await context.close()

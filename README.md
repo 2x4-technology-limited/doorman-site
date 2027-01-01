@@ -8,6 +8,8 @@ A preview of Doorman attendance and payroll. Follow a fictional employee from cl
 
 Scroll, use the left and right arrow keys, or choose a chapter below the preview. **See how Doorman works** starts the guided tour. The lower-right control pauses and resumes it. A scroll gesture returns control to the visitor.
 
+On mobile, scroll freely through the animation. Each chapter takes about one screen of scrolling. The menu slides in from the right and pauses the tour. Switch languages without closing it, expand **Features** to jump to a chapter, or swipe right to dismiss it.
+
 **How it works → Read the tour** gives each chapter its own section. This view opens automatically when the browser requests reduced motion. The header menu offers English, Traditional Chinese and Simplified Chinese. First visits in the Hong Kong time zone use Traditional Chinese. Other first visits use English.
 
 ## Development

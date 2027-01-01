@@ -1,29 +1,13 @@
 import {memo, type CSSProperties} from 'react'
 import {
-  ArrowDown, BadgeCheck, Bell, CalendarDays, CalendarRange,
-  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock3, FileText, Fingerprint,
-  History, Landmark, LayoutGrid, ListChecks, PanelLeft, Plus, ReceiptText, Search,
-  SquareChartGantt, Timer, TreePalm, Users,
+  ArrowDown, Bell, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CircleCheck,
+  Clock3, FileText, History, Landmark, LayoutGrid, ListChecks, PanelLeft, Plus, Search,
+  SquareChartGantt, TreePalm, Users,
 } from 'lucide-react'
 import {Wordmark, Portrait, FrameBar, employeeName} from '../ui'
 import type {Key, Translate} from '../locale'
-import {span} from './timeline'
+import {HERO_EXIT,span} from './timeline'
 import './hero.css'
-
-const functions = [
-  [Fingerprint,'attendance'], [CalendarRange,'timesheets'], [Timer,'overtime'],
-  [BadgeCheck,'approvals'], [Landmark,'run'], [ReceiptText,'payslips']
-] as const
-
-const Marquee = memo(function Marquee({t}:{t:Translate}) {
-  return <div className="feature-strip" aria-hidden="true">
-    <div className="conveyor">{[0,1].map(i =>
-      <div key={i}>{functions.map(([Icon,label]) =>
-        <span key={label}><Icon/>{t(label)}</span>
-      )}</div>
-    )}</div>
-  </div>
-})
 
 const mainNav = [
   [LayoutGrid,'overview'], [Clock3,'attendance'], [CalendarDays,'shifts'],
@@ -94,18 +78,18 @@ const Workspace = memo(function Workspace({t}:{t:Translate}) {
   </div>
 })
 
-export function Hero({p,t,start,reading=false}:{p:number; t:Translate; start:()=>void; reading?:boolean}) {
+export function Hero({p,t,start,reading,freeScroll}:{p:number; t:Translate; start:()=>void; reading:boolean; freeScroll:boolean}) {
   const away = span(p,0,.51)
-  const leaving = span(p,.1,.55)
+  const leaving = freeScroll ? span(p,.03,HERO_EXIT) : span(p,.1,.55)
   const exit = (i:number):CSSProperties => {
+    if (freeScroll) return p>HERO_EXIT ? {visibility:'hidden'} : {transform:'translateY('+(-p*13)+'dvh)'}
     const phase = span(p,.02*i,.38+.05*i)
     return {opacity:1-phase,transform:'translate3d('+ (-phase*(10+i*3))+'vw,'+(-phase*3)+'vh,0)'}
   }
-  return <section className={'hero'+(reading?'':' showcase')} inert={p>.22} aria-label={t('introLabel')}>
+  return <section className={'hero'+(reading?'':' showcase')} inert={p>HERO_EXIT} aria-label={t('introLabel')}>
     <h1 style={exit(0)}><span>{t('heading1')}</span> <span>{t('heading2')}</span></h1>
-    <div className="marquee-band" style={exit(1)}><Marquee t={t}/></div>
     <div className="intro-action" style={exit(2)}>
-      <p>{t('introA')}<br/>{t('introB')}</p>
+      <p>{t('introA')} <span>{t('introB')}</span></p>
       <button className="start" onClick={start}>{t('start')}<ArrowDown/></button>
     </div>
     <div className="desktop-host" aria-hidden="true" style={{

@@ -94,6 +94,8 @@ const Enclosure = memo(function Enclosure() {
 export function Device({p,t}:Props) {
   const [entering] = useState(()=>p===0 && (!location.hash || location.hash==='#home'))
   const {yaw,pitch,roll,travel,shape,lift,scale,edge,leave}=devicePose(p)
+  // WebKit can paint a mirrored back face. Keep both panels mounted through the turn.
+  const phoneFacing = yaw > -90
   const style:Vars={
     '--travel':travel,'--morph':shape,'--edge-view':edge,
     '--yaw':yaw+'deg','--pitch':pitch+'deg','--roll':roll+'deg',
@@ -109,8 +111,8 @@ export function Device({p,t}:Props) {
       <div className="device-shadow"/>
       <div className="chassis">
         <Enclosure/>
-        <div className="panel phone-panel"><Phone t={t}/></div>
-        <div className="panel clock-panel"><Reader t={t} p={p}/></div>
+        <div className="panel phone-panel" style={{visibility:phoneFacing?'visible':'hidden'}}><Phone t={t}/></div>
+        <div className="panel clock-panel" style={{visibility:phoneFacing?'hidden':'visible'}}><Reader t={t} p={p}/></div>
       </div>
     </div>
   </div>

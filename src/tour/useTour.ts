@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
-import {chapterIds, clamp, END, lerp, restingChapter, span, track} from './timeline'
+import {chapterIds, clamp, END, lerp, mobileChapter, restingChapter, span, track} from './timeline'
 
 export function useMedia(query: string) {
   const [match, update] = useState(() => matchMedia(query).matches)
@@ -15,10 +15,13 @@ export function useMedia(query: string) {
 
 type Playback = 'idle' | 'playing' | 'paused'
 interface Segment {from:number; to:number; duration:number}
+const mobileTour = '(max-width:900px), (pointer:coarse) and (max-height:600px)'
 function maxScroll() {
-  // The footer is ordinary page content beyond the animated chapters.
-  const height = document.querySelector<HTMLElement>('.runway')?.offsetHeight ?? document.documentElement.scrollHeight
-  return Math.max(1, height - document.documentElement.clientHeight)
+  // The stage and runway share 100dvh. Subtracting them cancels mobile toolbar
+  // changes even while the layout viewport and visible height disagree.
+  const runway = document.querySelector<HTMLElement>('.runway')
+  if (!runway) return Math.max(1,document.documentElement.scrollHeight-document.documentElement.clientHeight)
+  return Math.max(1,runway.offsetHeight - runway.firstElementChild!.clientHeight)
 }
 function position() { return clamp(scrollY / maxScroll()) * END }
 // On mobile JOHN CRM temporarily fixes the body at its saved scroll offset.
@@ -35,12 +38,17 @@ function focusWaitlist() {
 
 export function useTour() {
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
+  const mobileLayout = useMedia(mobileTour)
   const [reading, setReading] = useState(reduced)
   const [playback, setPlayback] = useState<Playback>('idle')
   const [p, setProgress] = useState(0)
   const [focusedChapter, setFocusedChapter] = useState(0)
+  const freeScroll = mobileLayout && !reading && playback==='idle'
+  const chapter = reading ? focusedChapter : freeScroll ? mobileChapter(p) : Math.round(p)
   const frame = useRef(0)
   const settle = useRef(0)
+  const drawerOpen = useRef(false)
+  const deferredResize = useRef<(() => void) | null>(null)
   const program = useRef<{segments:Segment[]; elapsed:number; last:number; progress:number; guided:boolean} | null>(null)
   const stop = useCallback(() => {
     window.clearTimeout(settle.current)
@@ -55,6 +63,17 @@ export function useTour() {
     frame.current = 0
     setPlayback('paused')
   },[])
+  const setDrawerOpen = useCallback((open:boolean) => {
+    drawerOpen.current = open
+    if (open) {
+      window.clearTimeout(settle.current)
+      if (program.current?.guided) pause()
+      else stop()
+    } else {
+      deferredResize.current?.()
+      deferredResize.current = null
+    }
+  },[pause,stop])
   const run = useCallback(() => {
     const tour = program.current
     if (!tour) return
@@ -93,6 +112,7 @@ export function useTour() {
       from = 0
       window.scrollTo({top:0,behavior:'instant'})
     }
+    const progress = from
     const segments: Segment[] = []
     for (const [to, duration] of track) {
       if (to > from || (segments.length && to === from)) {
@@ -100,7 +120,7 @@ export function useTour() {
         from = to
       }
     }
-    program.current = {segments,elapsed:0,last:0,progress:from,guided:true}
+    program.current = {segments,elapsed:0,last:0,progress,guided:true}
     run()
     requestAnimationFrame(()=>document.getElementById('pause')?.focus({preventScroll:true}))
   },[run,stop])
@@ -139,16 +159,16 @@ export function useTour() {
 
   const setMode = useCallback((read:boolean) => {
     stop()
-    const target = read ? Math.round(position()) : focusedChapter
-    saveChapter(target)
+    saveChapter(chapter)
     setReading(read)
-  }, [focusedChapter,stop])
+  }, [chapter,stop])
 
   useEffect(() => { if (reduced) setReading(true) }, [reduced])
   useLayoutEffect(() => {
     // Reload at the linked chapter, even if the last scroll was mid-transition.
     const restoration = history.scrollRestoration
     history.scrollRestoration = 'manual'
+    const mobile = matchMedia(mobileTour)
     const byHash = () => {
       const target = chapterIds.indexOf(location.hash.slice(1))
       if (target === -1) return
@@ -166,18 +186,20 @@ export function useTour() {
     let direction = 1
     function finishGesture() {
       window.clearTimeout(settle.current)
-      if (held || reading || program.current) return
+      if (held || reading || program.current || drawerOpen.current) return
       settle.current = window.setTimeout(()=>{
-        if (held || program.current || document.hidden || chatLocksScroll() || document.querySelector('dialog[open]')) return
+        if (held || program.current || drawerOpen.current || document.hidden || chatLocksScroll() || document.querySelector('dialog[open]')) return
         const here = position()
-        const target = restingChapter(here,direction)
-        if (Math.abs(here-target)>.003) go(target)
+        // A mobile swipe only updates the shareable chapter. Never move the
+        // page to that chapter unless the visitor actually selects it.
+        const target = mobile.matches ? mobileChapter(here) : restingChapter(here,direction)
+        if (!mobile.matches && Math.abs(here-target)>.003) go(target)
         else if (location.hash || target) saveChapter(target)
       },260)
     }
     const readPosition = () => {
       measureFrame = 0
-      if (chatLocksScroll()) return
+      if (drawerOpen.current || chatLocksScroll()) return
       if (reading) {
         const mid = innerHeight * .55
         let current = 0
@@ -196,16 +218,29 @@ export function useTour() {
       if (!program.current) setProgress(last)
     }
     function scroll() {
+      if (drawerOpen.current) return
       if (!measureFrame) measureFrame=requestAnimationFrame(readPosition)
       finishGesture()
     }
+    let width = innerWidth
     function resize() {
-      if (reading || resizeFrame) return
+      if (reading || resizeFrame || deferredResize.current) return
       const before = last
       const keepFooter = atFooterEnd
-      resizeFrame = requestAnimationFrame(()=>{
+      const restore = () => {
         resizeFrame=0
+        if (drawerOpen.current) {
+          deferredResize.current = restore
+          return
+        }
         if (chatLocksScroll()) return
+        const heightOnly = width === innerWidth
+        width = innerWidth
+        if (mobile.matches && heightOnly && !program.current && before < END) {
+          // Address bar and keyboard changes must never fight native momentum.
+          readPosition()
+          return
+        }
         // Keep the native scroll offset in sync even during a pause or a dwell.
         const progress = program.current?.progress ?? before
         const limit = maxScroll()
@@ -215,17 +250,23 @@ export function useTour() {
         if (!program.current && progress===END) {
           top = keepFooter ? document.documentElement.scrollHeight : Math.max(limit,scrollY)
         }
-        window.scrollTo({top,behavior:'instant'})
+        if (Math.abs(top-scrollY)>.5) window.scrollTo({top,behavior:'instant'})
         readPosition()
-      })
+      }
+      resizeFrame = requestAnimationFrame(restore)
     }
     function interrupt() {
+      if (drawerOpen.current || chatLocksScroll()) return
       window.clearTimeout(settle.current)
       if(program.current) stop()
     }
     function touch(event:TouchEvent) {
+      if (drawerOpen.current) return
       held=true
       if (!(event.target as Element).closest('button,a,input,select,summary,dialog,[data-johncrm-chat]')) interrupt()
+    }
+    function drag(event:TouchEvent) {
+      if (program.current && !(event.target as Element).closest('dialog,[data-johncrm-chat]')) interrupt()
     }
     const release = () => {
       if (!held) return
@@ -233,7 +274,7 @@ export function useTour() {
       finishGesture()
     }
     function key(event:KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
+      if (drawerOpen.current || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
           (event.target as Element).closest('input,textarea,select,dialog,[role=menu],[data-johncrm-chat]')) return
       if (!reading && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
         event.preventDefault()
@@ -251,6 +292,7 @@ export function useTour() {
     window.addEventListener('resize',resize)
     window.addEventListener('wheel',interrupt,{passive:true})
     window.addEventListener('touchstart',touch,{passive:true})
+    window.addEventListener('touchmove',drag,{passive:true})
     window.addEventListener('touchend',release,{passive:true})
     window.addEventListener('touchcancel',release,{passive:true})
     window.addEventListener('pointerdown',pointer)
@@ -260,6 +302,7 @@ export function useTour() {
     document.addEventListener('visibilitychange',visible)
     return () => {
       history.scrollRestoration = restoration
+      deferredResize.current = null
       stop()
       cancelAnimationFrame(measureFrame)
       cancelAnimationFrame(resizeFrame)
@@ -267,6 +310,7 @@ export function useTour() {
       window.removeEventListener('resize',resize)
       window.removeEventListener('wheel',interrupt)
       window.removeEventListener('touchstart',touch)
+      window.removeEventListener('touchmove',drag)
       window.removeEventListener('touchend',release)
       window.removeEventListener('touchcancel',release)
       window.removeEventListener('pointerdown',pointer)
@@ -276,6 +320,6 @@ export function useTour() {
       document.removeEventListener('visibilitychange',visible)
     }
   },[go,pause,reading,stop])
-  return {p,chapter:reading?focusedChapter:Math.round(p),playback,play,pause,resume:run,stop,go,reading,setMode}
+  return {p,chapter,playback,play,pause,resume:run,stop,go,reading,setMode,mobileLayout,freeScroll,setDrawerOpen}
 }
 export type Tour = ReturnType<typeof useTour>

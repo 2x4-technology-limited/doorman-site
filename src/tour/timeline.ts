@@ -7,6 +7,10 @@ export const span = (p:number, a:number, b:number) => ease(clamp((p - a) / (b - 
 export const envelope = (p:number, a:number, b:number, c:number, d:number) =>
   span(p, a, b) * (1 - span(p, c, d))
 
+// Switch copy before the rotating phone passes over the hero controls.
+export const HERO_EXIT = .22
+export const mobileChapter = (p:number) => p<=HERO_EXIT ? 0 : Math.max(1,Math.round(p))
+
 // Finish a gesture in its direction of travel, ignoring tiny trackpad movements.
 export function restingChapter(p:number, direction:number) {
   const offset = p - Math.floor(p)

@@ -1,15 +1,16 @@
 import {useEffect,useLayoutEffect,useRef,useState, type ReactNode} from 'react'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpen, CalendarRange, Check, ChevronDown,
-  CirclePlay, Clock3, FileText, Landmark, Menu, Pause, Play, X
+  CirclePlay, Clock3, FileText, Landmark, Pause, Play, X
 } from 'lucide-react'
+import {MobileNav, type MenuGroup} from './MobileNav'
 import {JohnLogo,Wordmark} from './ui'
 import {chapters, languages, languageNames, shortNames, type Language, type Translate} from './locale'
 import type {Tour} from './tour/useTour'
 import {END} from './tour/timeline'
 
 type NavProps={t:Translate; tour:Tour; language:Language; change:(language:Language)=>void}
-type MenuId = 'features'|'how'|'language'|'mobile'|null
+type MenuId = 'features'|'how'|'language'|null
 const sections = [
   ['attendance',Clock3],['timesheets',CalendarRange],['approvals',BadgeCheck],
   ['run',Landmark],['payslips',FileText],
@@ -58,16 +59,15 @@ export function Header({t,tour,language,change}:NavProps) {
   const mode = () => {setMenu(null);tour.setMode(!tour.reading)}
   const drop = (id:Exclude<MenuId,null>, label:ReactNode, items:ReactNode) => {
     const active = menu===id
-    return <div className={'drop drop-'+id}>
+    return <div key={id} className={'drop drop-'+id}>
       <button className="drop-trigger" aria-expanded={active} aria-controls={active?'menu-'+id:undefined}
-        aria-label={id==='language'?t('language')+' · '+languageNames[languages.indexOf(language)]:
-          id==='mobile'?t(active?'close':'openMenu'):undefined}
+        aria-label={id==='language'?t('language')+' · '+languageNames[languages.indexOf(language)]:undefined}
         onClick={e=>{
           opener.current=e.currentTarget
           if(!active && id!=='language') tour.pause()
           setMenu(active?null:id)
         }}>
-        {label}{id!=='mobile'&&<ChevronDown/>}
+        {label}<ChevronDown/>
       </button>
       {active && <div id={'menu-'+id} className="drop-items">{items}</div>}
     </div>
@@ -78,32 +78,28 @@ export function Header({t,tour,language,change}:NavProps) {
       setMenu(null)
       opener.current?.focus({preventScroll:true})
     }}>{languageNames[i]}{l===language&&<Check/>}</button>)
-  const featureLinks = sections.map(([key,Icon],i)=>
-    <button key={key} onClick={()=>jump(i+1)}><Icon/>{t(key)}</button>)
-  const tourChoices = <>
-    <button onClick={start}><CirclePlay/>{t('start')}</button>
-    <button onClick={mode}>{tour.reading?<Play/>:<BookOpen/>}{t(tour.reading?'animated':'reading')}</button>
-  </>
+  const groups:MenuGroup[] = [
+    {id:'features', items:sections.map(([key,Icon],i)=>({label:t(key),Icon,action:()=>jump(i+1)}))},
+    {id:'how', items:[
+      {label:t('start'),Icon:CirclePlay,action:start},
+      {label:t(tour.reading?'animated':'reading'),Icon:tour.reading?Play:BookOpen,action:mode}
+    ]}
+  ]
   return <>
     <header ref={header} className="topbar">
       <button className="skip" onClick={()=>jump(END)}>{t('skip')}</button>
       <button aria-label={t('home')} className="brand" onClick={()=>jump(0)}><Wordmark/></button>
       <nav aria-label={t('nav')}>
-        {drop('features',t('features'),featureLinks)}
-        {drop('how',t('how'),tourChoices)}
+        {groups.map(({id,items})=>drop(id,t(id),items.map(({label,Icon,action})=>
+          <button key={label} onClick={action}><Icon/>{label}</button>)))}
         <button onClick={faq}>{t('questions')}</button>
       </nav>
       <div className="header-end">
         {drop('language',shortNames[languages.indexOf(language)],choose)}
         <button className="solid" onClick={()=>jump(END)}>{t('join')}</button>
       </div>
-      {drop('mobile',menu==='mobile'?<X/>:<Menu/>,<>
-        <div className="languages">{choose}</div>
-        {tourChoices}
-        <div className="menu-group">{featureLinks}</div>
-        <button onClick={faq}>{t('questions')}</button>
-        <button className="solid" onClick={()=>jump(END)}>{t('join')}<ArrowRight/></button>
-      </>)}
+      <MobileNav t={t} language={language} change={change} groups={groups} faq={faq}
+        join={()=>jump(END)} setDrawerOpen={tour.setDrawerOpen}/>
     </header>
     <FAQ t={t} join={()=>jump(END)} dialog={dialog}/>
   </>
@@ -162,7 +158,7 @@ export function Controls({tour,t}:{tour:Tour;t:Translate}) {
   const {p,chapter,go,playback,reading}=tour
   const active = playback!=='idle'
   const paused = playback==='paused'
-  const last = reading?chapter===END:p>END-.17
+  const last = reading||tour.freeScroll?chapter===END:p>END-.17
   const title = t(active ? (paused?'resume':'pause') : last?'home':'next')
   const advance = () => {
     if (active) { if (paused) tour.resume(); else tour.pause() }

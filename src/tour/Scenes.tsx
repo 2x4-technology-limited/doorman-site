@@ -9,15 +9,18 @@ export function darkness(p:number) {
   return envelope(p,2.12,2.86,4.1,4.88)
 }
 
-export function Scenes({p,t}:{p:number;t:Translate}) {
+export function Scenes({p,t,caption}:{p:number;t:Translate;caption?:number}) {
+  const freeScroll = caption!==undefined
   return <>
     {scenes.map(([title,body],index)=>{
       const i = index+1
-      if(p<i-.61 || p>i+.57) return null
+      // In free scrolling the visitor may stop anywhere. Show one complete
+      // caption with a short entrance instead of freezing two partial fades.
+      if (freeScroll ? caption!==i : p<i-.61 || p>i+.57) return null
       const r = p-i
-      const fade = span(r,-.574,-.32) * (1-span(r,.19,.44))
-      const y = (1-span(r,-.57,-.32)) * 28-span(r,.2,.44)*32
-      return <section key={title} className="caption" aria-hidden={Math.round(p)!==i}
+      const fade = freeScroll ? 1 : span(r,-.574,-.32) * (1-span(r,.19,.44))
+      const y = freeScroll ? 0 : (1-span(r,-.57,-.32)) * 28-span(r,.2,.44)*32
+      return <section key={title} className={freeScroll?'caption free-caption':'caption'} aria-hidden={(caption??Math.round(p))!==i}
         style={{opacity:fade,transform:'translate3d(0,'+y+'%,0)'}}>
         <h2>{t(title)}</h2>
         <p style={{transform:'translateY('+(y*.34)+'%)'}}>{t(body)}</p>
@@ -46,6 +49,7 @@ export function stageColors(p:number) {
   return {
     backgroundColor:blend([247,245,240],[16,42,50]),
     color:inverse?'#f7f5f0':'#102128',
+    '--caption-ink':mix>.49&&mix<.69 ? (mix>.613?'white':'black') : 'inherit',
     '--support':mix>.075&&mix<.9?'currentColor':inverse?'#bdd0d4':'#617076',
     '--dim':clamp(1-Math.sin(mix*Math.PI)*.61),
   }
