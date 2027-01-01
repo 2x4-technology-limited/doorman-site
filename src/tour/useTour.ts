@@ -30,7 +30,8 @@ function chatLocksScroll() {
 }
 
 function saveChapter(n:number) {
-  if (location.hash !== '#' + chapterIds[n]) history.replaceState(null,'','#' + chapterIds[n])
+  const hash = n===0 ? '' : '#'+chapterIds[n]
+  if (location.hash !== hash) history.replaceState(history.state,'',location.pathname+location.search+hash)
 }
 function focusWaitlist() {
   requestAnimationFrame(()=>document.getElementById('launch-title')?.focus({preventScroll:true}))
@@ -46,6 +47,7 @@ export function useTour() {
   const freeScroll = mobileLayout && !reading && playback==='idle'
   const chapter = reading ? focusedChapter : freeScroll ? mobileChapter(p) : Math.round(p)
   const frame = useRef(0)
+  const modeChapter = useRef<number|null>(null)
   const settle = useRef(0)
   const drawerOpen = useRef(false)
   const deferredResize = useRef<(() => void) | null>(null)
@@ -98,7 +100,6 @@ export function useTour() {
       if (tour.segments.length) frame.current = requestAnimationFrame(tick)
       else {
         stop()
-        saveChapter(segment.to)
         if (segment.to === END) focusWaitlist()
       }
     }
@@ -159,18 +160,20 @@ export function useTour() {
 
   const setMode = useCallback((read:boolean) => {
     stop()
-    saveChapter(chapter)
+    // Carry the current position across layouts without rewriting the URL.
+    modeChapter.current = chapter
     setReading(read)
   }, [chapter,stop])
 
   useEffect(() => { if (reduced) setReading(true) }, [reduced])
   useLayoutEffect(() => {
-    // Reload at the linked chapter, even if the last scroll was mid-transition.
+    // Follow incoming chapter links, independently of the visitor's scroll position.
     const restoration = history.scrollRestoration
     history.scrollRestoration = 'manual'
     const mobile = matchMedia(mobileTour)
     const byHash = () => {
-      const target = chapterIds.indexOf(location.hash.slice(1))
+      const target = modeChapter.current ?? chapterIds.indexOf(location.hash.slice(1))
+      modeChapter.current = null
       if (target === -1) return
       // A queued resize must not restore the old chapter after navigation.
       cancelAnimationFrame(resizeFrame)
@@ -186,15 +189,13 @@ export function useTour() {
     let direction = 1
     function finishGesture() {
       window.clearTimeout(settle.current)
-      if (held || reading || program.current || drawerOpen.current) return
+      if (mobile.matches || held || reading || program.current || drawerOpen.current) return
       settle.current = window.setTimeout(()=>{
-        if (held || program.current || drawerOpen.current || document.hidden || chatLocksScroll() || document.querySelector('dialog[open]')) return
+        if (mobile.matches || held || program.current || drawerOpen.current || document.hidden || chatLocksScroll() || document.querySelector('dialog[open]')) return
         const here = position()
-        // A mobile swipe only updates the shareable chapter. Never move the
-        // page to that chapter unless the visitor actually selects it.
-        const target = mobile.matches ? mobileChapter(here) : restingChapter(here,direction)
-        if (!mobile.matches && Math.abs(here-target)>.003) go(target)
-        else if (location.hash || target) saveChapter(target)
+        const target = restingChapter(here,direction)
+        // Desktop snapping is part of a scroll, not a chapter link selection.
+        if (Math.abs(here-target)>.003) go(target,false,false)
       },260)
     }
     const readPosition = () => {

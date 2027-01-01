@@ -4,12 +4,12 @@ import AxeBuilder from '@axe-core/playwright'
 function button(page:Page,name:string) {
   return page.getByRole('button',{name,exact:true})
 }
-async function go(page:Page,chapter='home') {
+async function go(page:Page,chapter?:string) {
   // Keep automated test visits out of the live WebChat workspace.
   if(page.url()==='about:blank') {
     await page.route('https://app.johncrm.com/widget/chat.js',route=>route.fulfill({contentType:'text/javascript',body:''}))
   }
-  return page.goto('./#'+chapter)
+  return page.goto(chapter?'./#'+chapter:'./')
 }
 
 test('a queued resize keeps the new chapter when navigating',async({page})=>{
@@ -169,6 +169,7 @@ for(const [width,height] of [[320,568],[568,320],[375,812],[390,844],[430,805],[
 
 test('animation, pause, language, resume and manual control',async({page})=>{
   await go(page)
+  const home=page.url()
   await expect(page.getByRole('heading',{level:1})).toHaveText('From clock-in to payday.')
   await button(page,'See how Doorman works').click()
   await button(page,'Pause tour').click()
@@ -182,10 +183,12 @@ test('animation, pause, language, resume and manual control',async({page})=>{
   await page.mouse.move(480,410)
   await page.mouse.wheel(0,370)
   await expect(page.locator('.site')).toHaveAttribute('data-playback','idle')
-  await expect(page).toHaveURL(/#clock-in$/)
+  await expect(page.locator('.staff-card')).toBeInViewport({ratio:.99})
+  await expect.poll(()=>page.locator('.runway').evaluate(el=>scrollY*6/(el.clientHeight-innerHeight))).toBeCloseTo(1,2)
+  expect(page.url()).toBe(home)
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang','zh-HK')
-  await expect(page.getByRole('heading',{name:'一拍卡，就記下上班時間。'})).toBeVisible()
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
 })
 
 test('all seven chapters are keyboard accessible and retain the example',async({page})=>{
@@ -205,7 +208,7 @@ test('all seven chapters are keyboard accessible and retain the example',async({
   const home=page.locator('.advance')
   await expect(home).toHaveAccessibleName('Doorman home')
   await home.press('Enter')
-  await expect(page).toHaveURL(/#home$/)
+  await expect(page).toHaveURL('./')
   await expect(page.getByRole('heading',{level:1})).toBeVisible()
 })
 
@@ -309,19 +312,21 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1280,720]
 test('mobile scroll stays between chapters in either direction and keeps a readable caption',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await go(page)
+  const home=page.url()
   const distance=await page.locator('.runway').evaluate(el=>(el.clientHeight-innerHeight)/6)
   expect(distance).toBeCloseTo(844,0)
-  for (const [progress,hash,heading] of [
-    [.3,'clock-in','One tap starts the day.'],
-    [1.56,'timesheet','Where did the extra time go?'],
-    [1.44,'clock-in','One tap starts the day.'],
+  for (const [progress,heading] of [
+    [.3,'One tap starts the day.'],
+    [1.56,'Where did the extra time go?'],
+    [1.44,'One tap starts the day.'],
   ] as const) {
     const offset=Math.round(progress*distance)
     await page.evaluate(y=>window.scrollTo(0,y),offset)
-    await expect(page).toHaveURL(new RegExp('#'+hash+'$'))
     await expect(page.locator('.caption')).toHaveCount(1)
     await expect(page.locator('.caption h2')).toHaveText(heading)
     await expect(page.locator('.caption')).toHaveCSS('opacity','1')
+    await page.waitForTimeout(320)
+    expect(page.url()).toBe(home)
     expect(await page.evaluate(()=>scrollY)).toBe(offset)
   }
   const before=await page.evaluate(()=>scrollY)
@@ -334,6 +339,24 @@ test('mobile scroll stays between chapters in either direction and keeps a reada
   await button(page,'Close menu').click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect.poll(()=>page.evaluate(()=>scrollY/innerHeight)).toBeCloseTo(before/800,2)
+})
+
+test('scroll and mode switches respect the original link until a destination is selected',async({page})=>{
+  await go(page,'timesheet')
+  const link=page.url()
+  await expect(page.locator('.timesheet')).toBeInViewport()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('textbox')).toBeInViewport()
+  await page.waitForTimeout(350)
+  expect(page.url()).toBe(link)
+  await button(page,'How it works').click()
+  await button(page,'Read the tour').click()
+  await expect(page.locator('#read-6')).toBeInViewport()
+  expect(page.url()).toBe(link)
+  await button(page,'Approval').click()
+  await expect(page).toHaveURL(/#approval$/)
+  await page.reload()
+  await expect(page.locator('.approval-state')).toHaveText('Approved')
 })
 
 test('the mobile waitlist and final caption never cover one another',async({page})=>{
