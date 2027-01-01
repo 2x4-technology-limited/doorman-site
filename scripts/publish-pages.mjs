@@ -1,6 +1,7 @@
 // Publish the tested static output without switching branches or changing the Git index.
 import {execFileSync} from 'node:child_process'
 import {readFileSync,readdirSync} from 'node:fs'
+import pages from './clock-in-pages.json' with {type:'json'}
 
 const git=(args,input)=>execFileSync('git',args,{encoding:'utf8',input}).trim()
 const target='refs/heads/gh-pages'
@@ -22,13 +23,16 @@ if(previous) {
 }
 
 const allowed=/^(?:CNAME|\.nojekyll|index\.html|social\.png|door(?:man)?\.svg|fonts\/inter(?:\.woff2|-OFL\.txt)|assets\/johncrm-[\w-]+\.svg|assets\/[\w.-]+\.(?:js|css|webp))$/
+const methods=pages.map(({slug})=>'clock-in/'+slug)
+const directories=new Set(['assets','fonts','clock-in',...methods])
+const methodFiles=new Set(methods.map(path=>path+'/index.html'))
 function tree(prefix='') {
   const items=readdirSync('dist/'+prefix,{withFileTypes:true}).map(entry=>{
     const path=prefix+entry.name
-    if(entry.isDirectory() && /^(assets|fonts)$/.test(path)) {
+    if(entry.isDirectory() && directories.has(path)) {
       return '040000 tree '+tree(path+'/')+'\t'+entry.name
     }
-    if(!entry.isFile()||!allowed.test(path))throw Error('Unexpected output file '+path)
+    if(!entry.isFile()||(!allowed.test(path)&&!methodFiles.has(path)))throw Error('Unexpected output file '+path)
     const blob=git(['hash-object','-w','--stdin'],readFileSync('dist/'+path))
     return '100644 blob '+blob+'\t'+entry.name
   })
@@ -39,6 +43,12 @@ const domain=readFileSync('dist/CNAME','utf8').trim()
 if(domain!=='doorman.johncrm.com' || !index.includes('rel="canonical" href="https://'+domain+'/"') ||
    !index.includes('src="./assets/') || !readdirSync('dist').includes('.nojekyll')) {
   throw Error('Expected the custom domain, relative assets and static Pages marker in dist/.')
+}
+for(const path of methods) {
+  const html=readFileSync('dist/'+path+'/index.html','utf8')
+  if(!html.includes('rel="canonical" href="https://'+domain+'/'+path+'/"')||!html.includes('src="../../assets/')) {
+    throw Error('Expected canonical URL and nested assets for '+path)
+  }
 }
 const snapshot=tree()
 if(previous&&snapshot===git(['rev-parse',previous+'^{tree}'])) {

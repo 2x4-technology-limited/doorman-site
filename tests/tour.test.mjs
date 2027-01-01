@@ -35,8 +35,11 @@ test('a single half-turn carries the phone through a solid edge to the reader',(
 test('the example preserves all 45 minutes from the timesheet to payday', () => {
   const minutes=(18*60+45)-(9*60)-60
   assert.equal(minutes,8*60+45)
-  const ot=(minutes-8*60)/60*180
+  const hourly=120
+  const ot=(minutes-8*60)/60*hourly*1.5
   assert.equal(ot,135)
+  assert.equal(8*hourly+ot,1095)
+  assert.equal(amountAt(5).base,200*hourly)
   assert.equal(amountAt(3).overtime,0)
   assert.equal(amountAt(4).overtime,ot)
   assert.deepEqual(amountAt(4),amountAt(5))
@@ -46,6 +49,7 @@ test('the example preserves all 45 minutes from the timesheet to payday', () => 
     const p=i/100
     const {base,gross,net,deductions,overtime}=amountAt(p)
     assert.equal(gross,base+overtime)
+    assert.equal(deductions,Math.round(gross*5)/100)
     assert.equal(net,gross-deductions)
     assert.ok(net>=amountAt(p-.01).net)
   }
@@ -78,8 +82,14 @@ test('every locale has its own tour, controls and signup text', () => {
       if(lang!=='en') assert.notEqual(t(key),translator('en')(key))
     }
     assert.match(t('shiftBody'),/45/)
+    assert.match(t('approvalBody'),/1\.5/)
+    assert.match(t('approvalBody'),/120/)
     assert.match(t('payrollBody'),/135/)
     assert.match(t('payrollBody'),/180/)
+    assert.match(t('payrollBody'),/1,095/)
+    assert.match(t('paydayBody'),/200.*45/)
+    assert.match(t('baseCalc'),/200.*120/)
+    assert.match(t('employeeMpf'),/MPF|強積金|强积金/)
   }
 })
 

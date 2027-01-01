@@ -1,0 +1,41 @@
+.topbar a { text-decoration:none; }
+.header-tools { display:flex; align-items:center; gap:10px; }
+.header-end .tour-mode {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+}
+.header-end .tour-mode:is(:hover,:focus-visible) {
+  color:var(--brand); background:color-mix(in srgb,var(--brand) 6%,transparent);
+}
+.header-end .tour-mode svg { width:19px; height:19px; stroke-width:1.65; }
+.header-end .tour-mode span { display:none; }
+
+.drop-methods .drop-items {
+  min-width:252px; padding:9px; border:1px solid #e8ebe7; border-radius:18px;
+  box-shadow:0 22px 65px #102a3221,0 4px 12px #102a3208;
+  max-height:calc(100dvh - var(--topbar) - 14px); overflow:auto; overscroll-behavior:contain;
+}
+.drop-items a:not(.solid) {
+  display:flex; align-items:center; gap:13px; padding:9px 13px; min-height:44px; border-radius:9px;
+  color:var(--deep); font-size:14px; font-weight:460; line-height:1.4;
+  transition:background-color 180ms ease;
+}
+.drop-items a:not(.solid):is(:hover,:focus-visible,[aria-current=page]) { background:#edf3f1; }
+.drop-items a:not(.solid) svg { color:var(--blue); }
+.drop-methods .drop-items a { min-height:48px; }
+.drop-methods .drop-items svg { width:19px; height:19px; stroke-width:1.6; }
+.topbar .planned-label {
+  margin-inline-start:auto; padding:3px 8px; border-radius:6px;
+  color:#526568; background:#e9edeb; font-size:11px; font-weight:500;
+}
+
+/* Method pages scroll normally and share the same header and footer gutters. */
+.site.method-site { --topbar:80px; }
+.method-site .topbar {
+  position:sticky; inset-inline:auto; padding-inline:var(--gutter);
+  background:var(--cream); pointer-events:auto;
+}
+/* Keep the copyright above the floating chat launcher at the end of the page. */
+.method-site .site-footer { padding-bottom:calc(40px + env(safe-area-inset-bottom)); }
+@media(max-width:900px) {
+  .site.method-site { --topbar:64px; }
+}

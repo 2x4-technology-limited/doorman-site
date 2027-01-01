@@ -1,22 +1,28 @@
 import {useEffect,useLayoutEffect,useRef,useState, type ReactNode} from 'react'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpen, CalendarRange, Check, ChevronDown,
-  CirclePlay, Clock3, FileText, Landmark, Pause, Play, X
+  Clock3, FileText, FingerprintPattern, IdCard, Landmark, MapPin, Pause, Play, ScanFace, Wifi, X,
+  type LucideIcon
 } from 'lucide-react'
-import {MobileNav, type MenuGroup} from './MobileNav'
+import {MobileNav, MenuItems, type MenuGroup} from './MobileNav'
 import {JohnLogo,Wordmark} from './ui'
 import {chapters, languages, languageNames, shortNames, type Language, type Translate} from './locale'
+import {menuTitle, methods, plannedLabel, type Slug} from './methods/data'
 import type {Tour} from './tour/useTour'
-import {END} from './tour/timeline'
+import {chapterIds,END} from './tour/timeline'
+import './navigation.css'
 
-type NavProps={t:Translate; tour:Tour; language:Language; change:(language:Language)=>void}
-type MenuId = 'features'|'how'|'language'|null
+type NavProps={t:Translate; tour?:Tour; language:Language; change:(language:Language)=>void}
+type MenuId = 'features'|'methods'|'language'|null
 const sections = [
   ['attendance',Clock3],['timesheets',CalendarRange],['approvals',BadgeCheck],
   ['run',Landmark],['payslips',FileText],
 ] as const
+const methodIcons:Record<Slug,LucideIcon> = {
+  card:IdCard, 'face-recognition':ScanFace, fingerprint:FingerprintPattern, gps:MapPin, 'wi-fi':Wifi,
+}
 
-function FAQ({t,join,dialog}:{t:Translate; join:()=>void; dialog:React.RefObject<HTMLDialogElement|null>}) {
+function FAQ({t,join,dialog}:{t:Translate; join:ReactNode; dialog:React.RefObject<HTMLDialogElement|null>}) {
   return <dialog ref={dialog} aria-labelledby="faq-title" onClick={e=>{if(e.currentTarget===e.target) dialog.current?.close()}}>
     <div className="faq-body">
       <div className="dialog-title"><h2 id="faq-title">{t('questions')}</h2>
@@ -26,47 +32,84 @@ function FAQ({t,join,dialog}:{t:Translate; join:()=>void; dialog:React.RefObject
         <details key={question}>
           <summary>{t(question)}<ChevronDown/></summary><p>{t(answer)}</p>
         </details>)}
-      <button className="solid" onClick={()=>{dialog.current?.close(); join()}}>{t('join')}<ArrowRight/></button>
+      {join}
     </div>
   </dialog>
 }
 
 export function Header({t,tour,language,change}:NavProps) {
   const [menu,setMenu] = useState<MenuId>(null)
-  const header=useRef<HTMLElement>(null)
   const dialog=useRef<HTMLDialogElement>(null)
   const opener=useRef<HTMLButtonElement|null>(null)
+  const locale=languages.indexOf(language)
   useEffect(()=>{
-    const outside = (e:Event) => { if(!header.current?.contains(e.target as Node)) setMenu(null) }
+    if (!menu) return
+    const outside = (e:Event) => { if(!opener.current?.parentElement?.contains(e.target as Node)) setMenu(null) }
+    const layout=matchMedia('(max-width:900px)')
+    const close=()=>setMenu(null)
     function key(e:KeyboardEvent) {
-      if (e.key==='Escape' && menu) {
+      if (e.key==='Escape') {
+        e.preventDefault()
         setMenu(null)
         opener.current?.focus({preventScroll:true})
       }
     }
+    layout.addEventListener('change',close)
     document.addEventListener('pointerdown',outside)
     document.addEventListener('focusin',outside)
     document.addEventListener('keydown',key)
     return ()=>{
+      layout.removeEventListener('change',close)
       document.removeEventListener('pointerdown',outside)
       document.removeEventListener('focusin',outside)
       document.removeEventListener('keydown',key)
     }
   },[menu])
-  const jump = (n:number) => {setMenu(null);tour.go(n)}
-  const faq = () => {setMenu(null);tour.pause();dialog.current?.showModal()}
-  const start = () => {setMenu(null); if(tour.reading) tour.go(1); else { tour.go(0,true); tour.play() }}
-  const mode = () => {setMenu(null);tour.setMode(!tour.reading)}
+  // Only the homepage owns the tour. Other pages link directly to its chapters.
+  const homeLink = (n:number,children:ReactNode,className?:string,label?:string) => {
+    const props={className,'aria-label':label,onClick:()=>{
+      setMenu(null)
+      if (dialog.current?.open) dialog.current.close()
+      tour?.go(n)
+    }}
+    const key=className ?? chapterIds[n]
+    return tour ? <button key={key} {...props}>{children}</button> :
+      <a key={key} href={n===0?'/':'/#'+chapterIds[n]} {...props}>{children}</a>
+  }
+  const faq = () => {
+    setMenu(null)
+    tour?.pause()
+    dialog.current?.showModal()
+  }
+  const mode = () => {
+    setMenu(null)
+    tour?.setMode(!tour.reading)
+  }
   const drop = (id:Exclude<MenuId,null>, label:ReactNode, items:ReactNode) => {
     const active = menu===id
-    return <div key={id} className={'drop drop-'+id}>
+    const open=(trigger:HTMLButtonElement)=>{
+      opener.current=trigger
+      if(id!=='language') tour?.pause()
+      setMenu(id)
+    }
+    return <div key={id} className={'drop drop-'+id} onKeyDown={e=>{
+      if (active && (e.key==='ArrowLeft' || e.key==='ArrowRight')) e.stopPropagation()
+      if (e.key!=='ArrowDown' && e.key!=='ArrowUp') return
+      e.preventDefault()
+      const down=e.key==='ArrowDown'
+      const container=e.currentTarget
+      if (!active && e.target instanceof HTMLButtonElement) open(e.target)
+      requestAnimationFrame(()=>{
+        const options=Array.from(container.querySelectorAll<HTMLElement>('.drop-items :is(a,button)'))
+        if (!options.length) return
+        const index=options.findIndex(option=>option===document.activeElement)
+        const next=down?index+1:index<=0?options.length-1:index-1
+        options[next % options.length]?.focus()
+      })
+    }}>
       <button className="drop-trigger" aria-expanded={active} aria-controls={active?'menu-'+id:undefined}
-        aria-label={id==='language'?t('language')+' · '+languageNames[languages.indexOf(language)]:undefined}
-        onClick={e=>{
-          opener.current=e.currentTarget
-          if(!active && id!=='language') tour.pause()
-          setMenu(active?null:id)
-        }}>
+        aria-label={id==='language'?t('language')+' · '+languageNames[locale]:undefined}
+        onClick={e=>active?setMenu(null):open(e.currentTarget)}>
         {label}<ChevronDown/>
       </button>
       {active && <div id={'menu-'+id} className="drop-items">{items}</div>}
@@ -78,30 +121,46 @@ export function Header({t,tour,language,change}:NavProps) {
       setMenu(null)
       opener.current?.focus({preventScroll:true})
     }}>{languageNames[i]}{l===language&&<Check/>}</button>)
+
+  const path=location.pathname.replace(/index\.html$/,'')
   const groups:MenuGroup[] = [
-    {id:'features', items:sections.map(([key,Icon],i)=>({label:t(key),Icon,action:()=>jump(i+1)}))},
-    {id:'how', items:[
-      {label:t('start'),Icon:CirclePlay,action:start},
-      {label:t(tour.reading?'animated':'reading'),Icon:tour.reading?Play:BookOpen,action:mode}
-    ]}
+    {id:'features', title:t('features'), items:sections.map(([key,Icon],i)=>({
+      label:t(key), Icon, ...(tour ? {action:()=>tour.go(i+1)} : {href:'/#'+chapterIds[i+1]})
+    }))},
+    {id:'methods', title:menuTitle[locale], items:methods.map(({slug,name,planned})=>{
+      const href='/clock-in/'+slug+'/'
+      return {href, label:name[locale], Icon:methodIcons[slug], current:path===href,
+        badge:planned ? plannedLabel[locale] : undefined}
+    })},
   ]
+  const modeLabel=t(tour?.reading?'animated':'reading')
+  const modeButton=tour && <button className="tour-mode" aria-label={modeLabel} title={modeLabel} onClick={mode}>
+    {tour.reading?<Play/>:<BookOpen/>}<span>{modeLabel}</span>
+  </button>
+  const join=homeLink(END,<>{t('join')}<ArrowRight/></>,'solid')
   return <>
-    <header ref={header} className="topbar">
-      <button className="skip" onClick={()=>jump(END)}>{t('skip')}</button>
-      <button aria-label={t('home')} className="brand" onClick={()=>jump(0)}><Wordmark/></button>
+    <header className="topbar">
+      {homeLink(END,t('skip'),'skip')}
+      {homeLink(0,<Wordmark/>,'brand',t('home'))}
       <nav aria-label={t('nav')}>
-        {groups.map(({id,items})=>drop(id,t(id),items.map(({label,Icon,action})=>
-          <button key={label} onClick={action}><Icon/>{label}</button>)))}
+        {groups.map(({id,title,items})=>drop(id,title,<MenuItems items={items} close={action=>{
+          setMenu(null)
+          action?.()
+        }}/>))}
         <button onClick={faq}>{t('questions')}</button>
       </nav>
       <div className="header-end">
-        {drop('language',shortNames[languages.indexOf(language)],choose)}
-        <button className="solid" onClick={()=>jump(END)}>{t('join')}</button>
+        <div className="header-tools">
+          {modeButton}
+          {drop('language',shortNames[locale],choose)}
+        </div>
+        {homeLink(END,t('join'),'solid')}
       </div>
       <MobileNav t={t} language={language} change={change} groups={groups} faq={faq}
-        join={()=>jump(END)} setDrawerOpen={tour.setDrawerOpen}/>
+        mode={tour && {label:modeLabel, Icon:tour.reading?Play:BookOpen, action:mode}}
+        join={tour && (()=>tour.go(END))} setDrawerOpen={tour?.setDrawerOpen}/>
     </header>
-    <FAQ t={t} join={()=>jump(END)} dialog={dialog}/>
+    <FAQ t={t} join={join} dialog={dialog}/>
   </>
 }
 

@@ -1,5 +1,5 @@
 import {type Translate, scenes} from '../locale'
-import {span, envelope, clamp} from './timeline'
+import {span, envelope, clamp, amountAt, money} from './timeline'
 import {Minutes, StaffPass, Timesheet, TimeStamp, type Vars} from './Attendance'
 import {Pay,ClosingStroke} from './Pay'
 import {Device} from './Device'
@@ -8,6 +8,8 @@ import './compact.css'
 export function darkness(p:number) {
   return envelope(p,2.12,2.86,4.1,4.88)
 }
+
+const payslip = amountAt(5)
 
 export function Scenes({p,t,caption}:{p:number;t:Translate;caption?:number}) {
   const freeScroll = caption!==undefined
@@ -25,7 +27,13 @@ export function Scenes({p,t,caption}:{p:number;t:Translate;caption?:number}) {
         <h2>{t(title)}</h2>
         <p style={{transform:'translateY('+(y*.34)+'%)'}}>{t(body)}</p>
         <p className="sr-only">{t('preview')} {i===2 && (t('hours')+', '+t('unpaid'))}
-          {i>=4 && (t('base')+' HK$24,000. '+t('extra')+' HK$135. '+t('deductions')+' HK$1,206.75. '+t('net')+' HK$22,928.25.')}
+          {i>=4 && <>
+            {' '}{t('month')}. {t('base')} ({t('baseCalc')}) HK${money(payslip.base)}.
+            {' '}{t('extra')} ({t('calc')}) HK${money(payslip.overtime)}.
+            {' '}{t('gross')} HK${money(payslip.gross)}.
+            {' '}{t('employeeMpf')} HK${money(payslip.deductions)}.
+            {' '}{t('net')} HK${money(payslip.net)}.
+          </>}
         </p>
       </section>
     })}

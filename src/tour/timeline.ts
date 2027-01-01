@@ -1,3 +1,5 @@
+import {shifts} from '../methods/shifts.ts'
+
 export const END = 6
 export const chapterIds = ['home', 'clock-in', 'timesheet', 'approval', 'payroll', 'payslip', 'waitlist']
 export const clamp = (x: number, min=0, max=1) => Math.min(max, Math.max(min, x))
@@ -57,11 +59,17 @@ export function devicePose(p:number) {
   }
 }
 
+// John's March example. The 25 shifts include 8 regular hours each and
+// only the shift on 16 March adds 45 minutes at time and a half.
+const john = shifts.card
+const regularShift = john.hours * john.rate
+const base = 25 * regularShift
+const approvedOvertime = john.total - regularShift
 export function amountAt(p: number) {
-  const overtime = Math.round(span(p,3.68,3.97) * 135)
-  const base = 24000
+  const overtime = Math.round(span(p,3.68,3.97) * approvedOvertime)
   const gross = base + overtime
-  const deductions = 1206.75
+  // The employee MPF contribution in this example is 5% of gross pay.
+  const deductions = Math.round(gross * 5) / 100
   return { overtime, base, gross, deductions, net: gross - deductions }
 }
 

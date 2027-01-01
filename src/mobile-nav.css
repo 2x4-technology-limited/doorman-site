@@ -67,8 +67,8 @@
   color:#62747b; transition:color 160ms ease;
 }
 .mobile-nav-languages button[aria-pressed=true] { color:white; }
-.mobile-nav-group,.mobile-nav-faq,.mobile-nav-visit { border-bottom:1px solid #e9eae4; }
-.mobile-nav-group>button,.mobile-nav-faq,.mobile-nav-visit {
+.mobile-nav-group,.mobile-nav-mode,.mobile-nav-faq,.mobile-nav-visit { border-bottom:1px solid #e9eae4; }
+.mobile-nav-group>button,.mobile-nav-mode,.mobile-nav-faq,.mobile-nav-visit {
   display:flex; align-items:center; justify-content:space-between; width:100%; padding:16px 0;
   font-size:16px; line-height:1.4; color:var(--nav-ink);
 }
@@ -77,15 +77,16 @@
 .mobile-nav-group>button[aria-expanded=true] svg { transform:rotate(180deg); }
 .mobile-nav-group>div { padding:0 0 12px; animation:mobile-nav-enter 200ms ease both; }
 @keyframes mobile-nav-enter { from { opacity:0; transform:translateY(7px); } }
-.mobile-nav-group>div button {
+.mobile-nav-group>div :is(button,a) {
   display:flex; align-items:center; width:100%; gap:12px; padding:12px 8px;
   border-radius:9px; font-size:14px; line-height:1.4; font-weight:400;
 }
-.mobile-nav-group>div button svg { color:var(--blue); }
-.mobile-nav-group>div button:is(:hover,:focus-visible) { color:var(--blue); background:#edf3f1; }
-.mobile-nav-faq { --i:3; }
-.mobile-nav-visit { --i:4; text-decoration:none; }
-.mobile-nav-modal .mobile-nav-drawer .solid { --i:5; --hover-tint:var(--blue); margin-top:24px; width:100%; }
+.mobile-nav-group>div svg { color:var(--blue); flex-shrink:0; }
+.mobile-nav-group>div :is(a,button):is(:hover,:focus-visible,[aria-current=page]) { color:var(--blue); background:#edf3f1; }
+.mobile-nav-mode { --i:3; }
+.mobile-nav-faq { --i:4; }
+.mobile-nav-visit { --i:5; text-decoration:none; }
+.mobile-nav-modal .mobile-nav-drawer .solid { --i:6; --hover-tint:var(--blue); margin-top:24px; width:100%; }
 @media(prefers-reduced-motion:reduce) {
   .mobile-nav-drawer,.mobile-nav-backdrop,.mobile-nav-drawer .mobile-nav-item,
   .mobile-nav-languages::before,.mobile-nav-languages button,.mobile-nav-group>button svg { transition:none!important; }

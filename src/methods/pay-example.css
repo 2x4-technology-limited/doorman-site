@@ -1,0 +1,104 @@
+.method-pay { background:#e9efeb; scroll-margin-top:var(--topbar); }
+.method-pay .method-section {
+  padding-block:min(5.14vw,89px);
+  grid-template-columns:56.7% 38.85%;
+  gap:0;
+}
+.method-pay .method-copy { padding-right:5%; }
+.method-pay .method-copy strong { color:#163b41; font-weight:540; }
+
+/* A second sheet sits behind the statement, leaving the text upright. */
+.wage-statement {
+  --inset:2em;
+  position:relative;
+  isolation:isolate;
+  order:-1;
+  width:80%;
+  margin:1.8em auto;
+  font-size:clamp(15px,1.28vw,22px);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.018em;
+  line-height:1.42;
+  color:#122f37;
+}
+.wage-statement::before, .wage-statement::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:.55em;
+}
+.wage-statement::before {
+  transform:rotate(-4deg) translate(-.4em,.32em);
+  background:#f7f8f4;
+  box-shadow:0 1.5em 3em -1em #0c353325,0 0 0 1px #1030310b;
+}
+.wage-statement::after {
+  background:#fffefa;
+  border-top:.27em solid #226c7c;
+  box-shadow:0 1.5em 2.4em -1.6em #142e3345,0 .2em .8em #203c3810,0 0 0 1px #153b3610;
+}
+.wage-statement figcaption, .wage-person, .wage-statement dl>div {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.65em;
+  margin-inline:var(--inset);
+}
+.wage-statement figcaption { padding:1.5em 0 1.2em; border-bottom:1px solid #dfe7e3; }
+.wage-statement .wordmark { height:.99em; }
+.wage-statement figcaption span, .wage-time {
+  display:flex;
+  align-items:center;
+  gap:.45em;
+  font-size:.88em;
+  white-space:nowrap;
+}
+.wage-statement figcaption span { font-weight:520; color:#14634f; }
+.wage-statement svg { width:1.25em; height:1.25em; stroke-width:1.8; }
+.wage-person { padding:1.4em 0; }
+.wage-person>span {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:2.8em;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#dfeef0;
+  color:#185265;
+  font-weight:550;
+}
+.wage-person b { font-size:1.12em; font-weight:550; letter-spacing:-.025em; }
+.wage-person small { display:block; font-size:.82em; color:#54696c; }
+.wage-time { margin-left:auto; color:#425e63; }
+.wage-statement dl, .wage-statement dd { margin:0; }
+.wage-statement dl>div { padding-block:.82em; border-top:1px solid #e2e8e5; }
+.wage-statement dt { color:#445e64; }
+.wage-statement dd { font-weight:500; text-align:right; }
+.wage-statement dl>.wage-total {
+  margin:0;
+  padding:1.22em var(--inset);
+  background:#f1f7f5;
+  border-block-start:1px dashed #adc7c0;
+  border-radius:0 0 .55em .55em;
+}
+.wage-total dt { font-weight:540; color:#143941; }
+.wage-total dd { font-size:1.97em; line-height:1.12; letter-spacing:-.055em; font-weight:570; }
+
+@media (max-width:1099px) {
+  .method-pay .method-section { grid-template-columns:48% 46%; padding-block:65px; }
+  .method-pay .method-copy { padding:0; }
+  .wage-statement { --inset:1.3em; width:95%; max-width:475px; margin:1em auto; font-size:clamp(13px,1.64vw,17px); }
+}
+@media (max-width:767px) {
+  .method-pay .method-section { display:block; padding-block:53px 61px; }
+  .method-pay .method-copy { max-width:520px; margin-inline:auto; }
+  .method-pay .method-copy h2 { margin:18px 0 15px; font-size:clamp(31px,9.23vw,42px); line-height:1.12; }
+  .method-pay .method-copy p + p { margin-top:10px; }
+  .wage-statement { margin-top:42px; font-size:clamp(13px,3.65vw,17px); }
+}
+@media (max-width:365px) {
+  .wage-statement { --inset:1em; width:100%; }
+  .wage-person>span { display:none; }
+  .wage-total dd { font-size:1.78em; }
+}

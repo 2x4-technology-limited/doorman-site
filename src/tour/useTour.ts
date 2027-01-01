@@ -119,7 +119,10 @@ export function useTour() {
     }
     program.current = {segments,elapsed:0,last:0,progress,guided:true}
     run()
-    requestAnimationFrame(()=>document.getElementById('pause')?.focus({preventScroll:true}))
+    requestAnimationFrame(()=>{
+      // A menu or chat can take focus and pause the tour before this frame.
+      if (frame.current && program.current?.guided) document.getElementById('pause')?.focus({preventScroll:true})
+    })
   },[run,stop])
 
   const go = useCallback((n:number, instant=false) => {

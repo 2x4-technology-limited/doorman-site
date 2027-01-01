@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "card",
+    "title": "Staff card clock-in",
+    "description": "Follow a staff card tap from the time clock to the timesheet. See how a manager reviews the shift and how Doorman calculates the employee’s pay."
+  },
+  {
+    "slug": "face-recognition",
+    "title": "Face recognition clock-in",
+    "description": "See how an employee clocks in at a face recognition terminal. Follow the recorded hours through a manager’s review and a sample pay calculation."
+  },
+  {
+    "slug": "fingerprint",
+    "title": "Fingerprint clock-in",
+    "description": "See how a fingerprint scan records a shift in Doorman. Follow the employee’s hours from the time clock to a manager’s review and payroll."
+  },
+  {
+    "slug": "gps",
+    "title": "GPS clock-in (planned)",
+    "description": "Preview Doorman’s planned GPS clock-in. See how a location check at a work site would lead to a timesheet and a wage calculation for one shift."
+  },
+  {
+    "slug": "wi-fi",
+    "title": "Wi-Fi clock-in (planned)",
+    "description": "Preview Doorman’s planned Wi-Fi clock-in. Follow a sample shift from a workplace network check to the manager’s review and the employee’s pay."
+  }
+]

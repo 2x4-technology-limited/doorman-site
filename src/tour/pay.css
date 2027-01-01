@@ -67,6 +67,7 @@
 .pay-line div,.pay-total span { font-size:1.52em; letter-spacing:-.025em; }
 .pay-line span { color:#607477; font-size:1.32em; margin-left:auto; }
 .pay-line strong { min-width:6.8em; text-align:right; font-size:1.77em; font-weight:510; letter-spacing:-.022em; }
+.pay-base small { display:block; margin-top:.12em; font-size:.8em; color:#51676b; letter-spacing:-.01em; }
 .pay-ot { position:relative; background:#e8f3f5; color:#155b74; }
 .pay-ot::before {
   content:''; width:.38em; position:absolute; inset:0 auto 0 0; background:var(--blue); transform:scaleY(var(--paid));

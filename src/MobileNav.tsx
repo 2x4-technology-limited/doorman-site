@@ -3,9 +3,23 @@ import {ArrowRight, ArrowUpRight, ChevronDown, Menu, X, type LucideIcon} from 'l
 import {languages, languageNames, type Language, type Translate} from './locale'
 import './mobile-nav.css'
 
+type MenuAction = {label:string; Icon:LucideIcon; action:()=>void}
+type MenuLink = {label:string; Icon:LucideIcon; href:string; current?:boolean; badge?:string}
 export type MenuGroup = {
-  id:'features'|'how'
-  items:{label:string; Icon:LucideIcon; action:()=>void}[]
+  id:'features'|'methods'
+  title:string
+  items:(MenuAction|MenuLink)[]
+}
+export function MenuItems({items,close}:{items:MenuGroup['items'];close:(action?:()=>void)=>void}) {
+  return items.map(item=>{
+    const {label,Icon}=item
+    const content=<><Icon size={18} strokeWidth={1.6}/>{label}</>
+    return 'action' in item
+      ? <button key={label} onClick={()=>close(item.action)}>{content}</button>
+      : <a key={item.href} href={item.href} aria-current={item.current?'page':undefined} onClick={()=>close()}>
+          {content}{item.badge && <span className="planned-label">{item.badge}</span>}
+        </a>
+  })
 }
 type Props = {
   t:Translate
@@ -13,8 +27,9 @@ type Props = {
   change:(value:Language)=>void
   groups:MenuGroup[]
   faq:()=>void
-  join:()=>void
-  setDrawerOpen:(open:boolean)=>void
+  mode?:MenuAction
+  join?:()=>void
+  setDrawerOpen?:(open:boolean)=>void
 }
 const options = [['en','EN'],['zh-CN','简中'],['zh-HK','繁中']] as const
 type Drag = {
@@ -22,7 +37,7 @@ type Drag = {
   velocity:number; locked:boolean
 }
 
-export function MobileNav({t,language,change,groups,faq,join,setDrawerOpen}:Props) {
+export function MobileNav({t,language,change,groups,mode,faq,join,setDrawerOpen}:Props) {
   const [phase,setPhase] = useState<'closed'|'opening'|'open'|'closing'>('closed')
   const [expanded,setExpanded] = useState<MenuGroup['id']|null>(null)
   const mounted = phase!=='closed'
@@ -47,7 +62,7 @@ export function MobileNav({t,language,change,groups,faq,join,setDrawerOpen}:Prop
     const mobile = matchMedia('(max-width:900px)')
     const resize = () => { if(!mobile.matches) setPhase('closed') }
     mobile.addEventListener('change',resize)
-    setDrawerOpen(true)
+    setDrawerOpen?.(true)
     modal.showModal()
     modal.querySelector<HTMLButtonElement>('.mobile-nav-languages button')?.focus({preventScroll:true})
     // Paint the off-screen position before transitioning to the open state.
@@ -58,7 +73,7 @@ export function MobileNav({t,language,change,groups,faq,join,setDrawerOpen}:Prop
       cancelAnimationFrame(frame)
       mobile.removeEventListener('change',resize)
       modal.close()
-      setDrawerOpen(false)
+      setDrawerOpen?.(false)
       opener.focus({preventScroll:true})
     }
   },[mounted,setDrawerOpen])
@@ -132,7 +147,7 @@ export function MobileNav({t,language,change,groups,faq,join,setDrawerOpen}:Prop
       onKeyDown={e=>{
         if (e.key!=='Tab') return
         const first=e.currentTarget.querySelector<HTMLButtonElement>('.mobile-nav-close')!
-        const last=e.currentTarget.querySelector<HTMLButtonElement>('.solid')!
+        const last=e.currentTarget.querySelector<HTMLElement>('.solid')!
         if (e.shiftKey && e.target===first) { e.preventDefault(); last.focus() }
         if (!e.shiftKey && e.target===last) { e.preventDefault(); first.focus() }
       }}>
@@ -162,22 +177,24 @@ export function MobileNav({t,language,change,groups,faq,join,setDrawerOpen}:Prop
             aria-label={languageNames[languages.indexOf(code)]} aria-pressed={language===code}
             onClick={()=>change(code)}>{label}</button>)}
         </div>
-        {groups.map(({id,items},index)=>
+        {groups.map(({id,title,items},index)=>
           <div key={id} className="mobile-nav-item mobile-nav-group" style={{'--i':index+1} as CSSProperties}>
             <button aria-expanded={expanded===id} aria-controls={'mobile-'+id}
-              onClick={()=>setExpanded(expanded===id?null:id)}>{t(id)}<ChevronDown size={13}/></button>
+              onClick={()=>setExpanded(expanded===id?null:id)}>{title}<ChevronDown size={13}/></button>
             <div id={'mobile-'+id} hidden={expanded!==id}>
-              {items.map(({label,Icon,action})=><button key={label} onClick={()=>close(action)}>
-                <Icon size={18} strokeWidth={1.6}/>{label}
-              </button>)}
+              <MenuItems items={items} close={close}/>
             </div>
           </div>)}
+        {mode && <button className="mobile-nav-item mobile-nav-mode" onClick={()=>close(mode.action)}>
+          {mode.label}<mode.Icon size={17} strokeWidth={1.6}/>
+        </button>}
         <button className="mobile-nav-item mobile-nav-faq" onClick={()=>close(faq)}>{t('questions')}</button>
         <a className="mobile-nav-item mobile-nav-visit" href="https://www.johncrm.com/"
           target="_blank" rel="noopener noreferrer" onClick={()=>close()}>
           {t('visitJohn')}<ArrowUpRight size={16} aria-hidden="true"/>
         </a>
-        <button className="mobile-nav-item solid" onClick={()=>close(join)}>{t('join')}<ArrowRight/></button>
+        {join ? <button className="mobile-nav-item solid" onClick={()=>close(join)}>{t('join')}<ArrowRight/></button>
+          : <a className="mobile-nav-item solid" href="/#waitlist" onClick={()=>close()}>{t('join')}<ArrowRight/></a>}
       </div>
     </dialog>}
   </>

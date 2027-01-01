@@ -1,6 +1,7 @@
 import {memo} from 'react'
 import john from './assets/john.webp'
 import johnCrm from './assets/johncrm.svg'
+import doorman from '/doorman.svg?url'
 import type {Translate} from './locale'
 
 export function JohnLogo() {
@@ -8,7 +9,7 @@ export function JohnLogo() {
 }
 
 export const Wordmark = memo(function Wordmark() {
-  return <img className="wordmark" src={import.meta.env.BASE_URL+'doorman.svg'} alt="Doorman" width="338" height="48" draggable="false"/>
+  return <img className="wordmark" src={doorman} alt="Doorman" width="338" height="48" draggable="false"/>
 })
 
 export const employeeName = 'John Doe'

@@ -12,7 +12,13 @@ On mobile, scroll freely through the animation. Each chapter takes about one scr
 
 Scrolling, playing the tour and choosing chapters keep the homepage URL unchanged. Existing links such as `#waitlist` still open their destination, then the site clears the chapter fragment. **Visit johncrm.com** in the mobile menu opens JOHN CRM in a new tab.
 
-**How it works → Read the tour** gives each chapter its own section. This view opens automatically when the browser requests reduced motion. The header menu offers English, Traditional Chinese and Simplified Chinese. First visits in the Hong Kong time zone use Traditional Chinese. Other first visits use English.
+**Read the tour** gives each chapter its own section. Use the book beside the language selector or the reading option in the mobile menu. This view opens automatically when the browser requests reduced motion. The header offers English, Traditional Chinese and Simplified Chinese. First visits in the Hong Kong time zone use Traditional Chinese. Other first visits use English.
+
+## Clock-in methods
+
+The **Clock-in methods** menu opens five standalone examples under `/clock-in/`. Card, face recognition and fingerprint illustrate records imported from compatible time clocks. GPS and Wi-Fi are marked **Planned** in both menus and on their pages. The previews use fictional records and never request device, biometric, location or network access.
+
+Each walkthrough follows an employee, a manager and an example pay statement. The staff card example and the homepage follow the same shift. John earns HK$960 for eight hours plus HK$135 in approved overtime. The homepage also shows the full March pay period.
 
 ## Development
 
@@ -49,6 +55,9 @@ npm run test:browser -- --browser=all
 | `src/tour/useTour.ts` | Native scrolling, playback, pausing, resizing and chapter links |
 | `src/tour/Hero.tsx`, `Attendance.tsx`, `Pay.tsx` | Translated device screens, badge, shift record and pay calculation |
 | `src/locale.ts` | Copy and saved language preference |
+| `src/methods/` | Menu labels, translated workplace stories, shift data and pay examples |
+| `src/assets/methods/` | Original AI-generated workplace photos and responsive WebP versions |
+| `scripts/clock-in-pages.json` | Static page addresses and metadata used by Vite and the publishing checks |
 | `src/Waitlist.tsx`, `src/signup.ts` | Signup UI, validation, timeout and response handling |
 | `backend/Waitlist.gs` | Apps Script source template with a placeholder for the private spreadsheet ID |
 

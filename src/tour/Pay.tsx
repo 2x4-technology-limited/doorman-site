@@ -43,10 +43,10 @@ export function Pay({t,p}:{t:Translate; p:number}) {
         </div>
         <div><Employee t={t}/><span>{t('datePaid')}<b>{t('lastDay')}</b></span></div>
       </div>
-      <div className="pay-line pay-base"><div>{t('base')}</div><span>HK$</span><strong>{money(amounts.base)}</strong></div>
+      <div className="pay-line pay-base"><div>{t('base')}<small>{t('baseCalc')}</small></div><span>HK$</span><strong>{money(amounts.base)}</strong></div>
       <div className="pay-line pay-ot"><div>{t('extra')}</div><span>+</span><strong>{money(amounts.overtime)}</strong></div>
       <div className="pay-line pay-gross"><div>{t('gross')}</div><strong>{money(amounts.gross)}</strong></div>
-      <div className="pay-line pay-deduction"><div>{t('deductions')}</div><strong>−{money(amounts.deductions)}</strong></div>
+      <div className="pay-line pay-deduction"><div>{t('employeeMpf')}</div><strong>−{money(amounts.deductions)}</strong></div>
       <div className="pay-total"><span>{t('net')}</span><div>HK$ <strong>{money(amounts.net)}</strong></div></div>
       <div className="paid-stamp"><Check/>{t('ready')}</div>
       <div className="fold-light"/>
