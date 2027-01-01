@@ -10,18 +10,15 @@
 .header-end .tour-mode span { display:none; }
 
 .drop-methods .drop-items {
-  min-width:252px; padding:9px; border:1px solid #e8ebe7; border-radius:18px;
-  box-shadow:0 22px 65px #102a3221,0 4px 12px #102a3208;
+  min-width:252px;
   max-height:calc(100dvh - var(--topbar) - 14px); overflow:auto; overscroll-behavior:contain;
 }
 .drop-items a:not(.solid) {
-  display:flex; align-items:center; gap:13px; padding:9px 13px; min-height:44px; border-radius:9px;
-  color:var(--deep); font-size:14px; font-weight:460; line-height:1.4;
+  color:var(--deep); line-height:1.4;
   transition:background-color 180ms ease;
 }
 .drop-items a:not(.solid):is(:hover,:focus-visible,[aria-current=page]) { background:#edf3f1; }
 .drop-items a:not(.solid) svg { color:var(--blue); }
-.drop-methods .drop-items a { min-height:48px; }
 .drop-methods .drop-items svg { width:19px; height:19px; stroke-width:1.6; }
 .topbar .planned-label {
   margin-inline-start:auto; padding:3px 8px; border-radius:6px;

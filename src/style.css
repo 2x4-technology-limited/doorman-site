@@ -122,13 +122,14 @@ svg { display:block; flex-shrink:0; }
   animation:open .27s var(--ease) both;
 }
 @keyframes open { from { opacity:0; transform:translateY(-7px); } }
-.drop-items button:not(.solid) { display:flex; align-items:center; gap:13px; width:100%; min-height:43px; padding:9px 13px; border-radius:7px; font-size:14px; font-weight:460; }
+.drop-items :is(button,a):not(.solid) {
+  display:flex; align-items:center; gap:13px; width:100%; min-height:43px; padding:9px 13px;
+  border-radius:7px; font-size:14px; font-weight:460;
+}
 .drop-items button:not(.solid):hover, .drop-items button[aria-pressed=true] { color:#15566b; background:#eaf1f1; }
 .drop-items svg { width:17px; height:17px; stroke-width:1.76; }
-.drop-language .drop-items {
-  left:auto; right:-15px; min-width:184px; padding:10px;
-  display:flex; flex-direction:column; gap:6px;
-}
+:is(.drop-language,.drop-methods) .drop-items { display:flex; flex-direction:column; gap:6px; padding:10px; }
+.drop-language .drop-items { left:auto; right:-15px; min-width:184px; }
 .drop-language .drop-items button { justify-content:space-between; }
 .drop-items button[aria-pressed=false]:hover { background:#f2f3ef; color:var(--ink); }
 dialog {

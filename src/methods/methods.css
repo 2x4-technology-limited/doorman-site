@@ -129,8 +129,9 @@
   letter-spacing:-.015em; font-variant-numeric:tabular-nums;
 }
 .method-detail { position:absolute; inset:6% 9% 10% 16%; border-radius:6px 28% 6px 6px; overflow:hidden; }
-.method-device {
-  position:absolute; left:3%; top:14%; width:38%; border:1px solid #71777a;
+.method-device { position:absolute; }
+.method-reader {
+  left:3%; top:14%; width:38%; border:1px solid #71777a;
   border-radius:1.4em; padding:.7em; background:#1c2c30;
   box-shadow:inset 0 0 0 2px #36464b,0 1.4em 3em #071f2947;
 }
@@ -141,13 +142,16 @@
 .method-screen-head { font-weight:500; margin-bottom:1em; }
 .method-screen .method-sensor { width:3.4em; height:3.4em; color:#97dfc9; }
 .method-screen strong { font-size:2.6em; font-weight:500; letter-spacing:-.055em; }
-.method-phone { width:33%; top:5%; left:5%; border-radius:2.1em; padding:.33em; background:#07191f; }
-.method-phone::before {
-  content:''; position:absolute; top:.8em; width:26%; height:.76em; border-radius:2em;
-  background:#0b1517; left:37%;
+/* The homepage phone scales its screen in units of the case width. */
+.method-phone {
+  container-type:inline-size; aspect-ratio:1 / 2; width:31%; top:3%; left:5%; z-index:1;
+  border-radius:16% / 8%; box-shadow:0 1em 2.4em #071f2947;
 }
-.method-phone .method-screen { border-radius:1.9em; padding-block:3.75em 3em; background:#f8f8f4; color:var(--deep); }
-.method-phone .method-sensor { color:#237961; margin-block:.9em; }
+.method-avatar { overflow:hidden; }
+.method-site .method-avatar img {
+  object-position:right center; transform:scale(2.4); transform-origin:66% 20%;
+}
+[data-method="wi-fi"] .method-avatar img { transform-origin:78% 20%; }
 .method-confirm { display:flex; align-items:center; gap:.4em; color:#14654d; font-size:.91em; font-weight:520; }
 .method-confirm svg { height:1.25em; width:1.25em; }
 .method-screen .method-confirm { margin-top:.8em; border-radius:1.5em; padding:.55em .85em; background:#e1f4ea; }
@@ -233,9 +237,9 @@
   .method-detail { inset:6% 6% 6% 8%; }
   .method-device { position:relative; inset:auto; width:58%; }
   .method-screen { padding-block:1.25em; gap:.35em; }
-  .method-phone .method-screen { padding-block:2.3em 1.5em; }
-  .method-phone .method-sensor { margin-block:.28em; }
+  .method-phone { width:min(56%,210px); }
   .method-record { position:relative; inset:auto; align-self:flex-end; width:75%; }
   .method-connection { bottom:29%; left:12%; width:26%; height:23%; }
+  .method-phone + .method-connection { bottom:24%; height:24%; }
   .method-close h2 { font-size:clamp(27px,8vw,38px); }
 }

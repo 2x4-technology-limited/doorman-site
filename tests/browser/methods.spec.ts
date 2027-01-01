@@ -5,8 +5,8 @@ const examples = [
   {slug:'card',name:'Card',total:'HK$1,095',planned:false},
   {slug:'face-recognition',name:'Face recognition',total:'HK$880',planned:false},
   {slug:'fingerprint',name:'Fingerprint',total:'HK$4,000',planned:false},
-  {slug:'gps',name:'GPS',total:'HK$825',planned:true},
-  {slug:'wi-fi',name:'Wi-Fi',total:'HK$2,880',planned:true},
+  {slug:'gps',name:'GPS',total:'HK$825',planned:true,phone:{person:'Sam',place:'Construction site',hk:'建築工地'}},
+  {slug:'wi-fi',name:'Wi-Fi',total:'HK$2,880',planned:true,phone:{person:'Jo',place:'Coffee shop',hk:'咖啡店'}},
 ]
 const path = (slug:string)=>'/clock-in/'+slug+'/'
 const button = (page:Page,name:string)=>page.getByRole('button',{name,exact:true})
@@ -22,6 +22,28 @@ test.afterEach(async({page})=>{
   expect(errors.map(error=>error.message)).toEqual([])
   expect(messages.filter(message=>message.type()==='error').map(message=>message.text())).toEqual([])
 })
+
+async function checkPhone(page:Page,person:string,place:string) {
+  const phone=page.locator('.method-phone .phone')
+  const screen=phone.locator('.phone-screen')
+  await expect(screen.locator('.notch-bar')).toContainText(/^0?8:00/)
+  await expect(screen.locator('.phone-clock')).toContainText('08:00')
+  await expect(screen.getByText(person,{exact:true})).toBeVisible()
+  await expect(screen).toContainText(place)
+  await expect(screen.locator('.phone-handle')).toBeVisible()
+  const layout=await phone.evaluate(el=>{
+    const {width,height}=el.getBoundingClientRect()
+    const record=document.querySelector('.method-record')!.getBoundingClientRect()
+    const content=el.querySelectorAll('b,strong,small,.phone-clock span,.phone-tabs svg,.phone-handle')
+    const covered=Array.from(content).filter(item=>{
+      const box=item.getBoundingClientRect()
+      return box.left<record.right && box.right>record.left && box.top<record.bottom && box.bottom>record.top
+    }).map(item=>item.textContent||item.getAttribute('class'))
+    return {ratio:height/width,covered}
+  })
+  expect(layout.ratio).toBeCloseTo(2,2)
+  expect(layout.covered).toEqual([])
+}
 
 async function checkWalkthrough(page:Page,example:typeof examples[number]) {
   const site=page.locator('.method-site')
@@ -52,6 +74,7 @@ async function checkWalkthrough(page:Page,example:typeof examples[number]) {
   const pay=site.locator('.method-pay [data-total]')
   await expect(pay).toBeVisible()
   await expect(pay).toHaveText(example.total)
+  if(example.phone) await checkPhone(page,example.phone.person,example.phone.place)
   for(const image of await site.locator('img:visible').all()) {
     await image.scrollIntoViewIfNeeded()
     await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -69,8 +92,30 @@ for(const example of examples) {
     await page.setViewportSize({width:320,height:568})
     expect((await page.reload())?.status()).toBe(200)
     await checkWalkthrough(page,example)
+    if(example.phone) {
+      await button(page,'Open menu').click()
+      await button(page,'繁體中文').click()
+      await button(page,'關閉選單').click()
+      await checkPhone(page,example.phone.person,example.phone.hk)
+    }
   })
 }
+
+test('desktop language and clock-in menus share padding, spacing and row heights',async({page})=>{
+  await page.goto('/')
+  const heights:number[]=[]
+  for(const selector of ['.drop-language','.drop-methods']) {
+    const drop=page.locator(selector)
+    await drop.locator('.drop-trigger').click()
+    const items=drop.locator('.drop-items')
+    await expect(items).toHaveCSS('padding','10px')
+    await expect(items).toHaveCSS('row-gap','6px')
+    heights.push(...await items.locator('button,a').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().height)))
+    await page.keyboard.press('Escape')
+  }
+  expect(heights).toHaveLength(3+examples.length)
+  expect(new Set(heights).size).toBe(1)
+})
 
 for(const mobile of [false,true]) {
   const viewport=mobile?'Mobile':'Desktop'

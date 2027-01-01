@@ -1,7 +1,7 @@
-import {memo,useState} from 'react'
+import {memo,useState,type ReactNode} from 'react'
 import {
   ArrowUpRight, BatteryFull, Bell, CalendarDays, Check, ChevronDown, CircleCheck,
-  FileCheck2, Home, Nfc, Signal, UserRound, Wifi,
+  FileCheck2, Home, Nfc, Signal, UserRound, Wifi, type LucideIcon,
 } from 'lucide-react'
 import {Portrait,Wordmark,employeeName} from '../ui'
 import type {Translate} from '../locale'
@@ -11,21 +11,36 @@ import './device.css'
 
 type Props = {t:Translate; p:number}
 
-const Phone = memo(function Phone({t}:{t:Translate}) {
+type PhoneShift = {
+  person:string; avatar:ReactNode; place:string; start:string; end:string
+  verification:string; Icon:LucideIcon
+}
+
+export const Phone = memo(function Phone({t,shift}:{t:Translate;shift?:PhoneShift}) {
+  const start=shift?.start ?? '09:00'
+  const ShiftIcon=shift?.Icon ?? CalendarDays
   return <div className="phone">
     <div className="phone-screen">
-      <div className="notch-bar"><b>9:00</b><i/><span><Signal/><Wifi/><BatteryFull/></span></div>
+      <div className="notch-bar"><b>{start.replace(/^0/,'')}</b><i/><span><Signal/><Wifi/><BatteryFull/></span></div>
       <div className="mobile-brand"><Wordmark/><Bell/></div>
-      <div className="profile"><Portrait/><span><strong>{employeeName}</strong><small>{t('role')}</small></span><ChevronDown/></div>
+      <div className="profile">
+        {shift?.avatar ?? <Portrait/>}
+        <span><strong>{shift?.person ?? employeeName}</strong><small>{shift?.place ?? t('role')}</small></span>
+        <ChevronDown/>
+      </div>
       <div className="phone-body">
         <div className="phone-clock">
           <svg viewBox="0 0 180 180">
             {Array.from({length:60},(_,i)=><line key={i} transform={'rotate('+i*6+' 90 90)'} x1="90" x2="90" y1="4" y2={i%5?'8':'13'} stroke={i%5?'#c9dbdf':'#6a9aa9'} strokeWidth={i%5?1.7:2.5} strokeLinecap="round"/>)}
             <circle cx="90" cy="6" r="5" fill="#216d89"/>
           </svg>
-          <strong>09:00</strong><span><CircleCheck/>{t('in')}</span>
+          <strong>{start}</strong><span><CircleCheck/>{t('in')}</span>
         </div>
-        <div className="phone-shift"><CalendarDays/><div><strong>{t('shift')}</strong><small>09:00 – 18:00</small></div><ArrowUpRight/></div>
+        <div className="phone-shift">
+          <ShiftIcon/>
+          <div><strong>{shift?.verification ?? t('shift')}</strong><small>{start} – {shift?.end ?? '18:00'}</small></div>
+          <ArrowUpRight/>
+        </div>
       </div>
       <div className="phone-tabs"><Home/><CalendarDays/><FileCheck2/><UserRound/></div>
       <div className="phone-handle"/>

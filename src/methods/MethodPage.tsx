@@ -4,6 +4,7 @@ import {
   IdCard, MapPin, Minus, Plus, ScanFace, Wifi,
 } from 'lucide-react'
 import {Footer, Header} from '../Controls'
+import {Phone} from '../tour/Device'
 import {initialLanguage, saveLanguage, translator, type Language} from '../locale'
 import {localize, menuTitle, methods, plannedLabel, words as w, type Method, type Slug} from './data'
 import {stories} from './stories'
@@ -75,9 +76,10 @@ function Chapters({method:{slug},language}:Props) {
   </section>
 }
 
-function Perspectives({method:{slug,planned},language}:Props) {
+function Perspectives({method:{slug},language}:Props) {
   const l=localize(language), t=translator(language), s=stories[slug], shift=shifts[slug]
   const Icon=icons[slug]
+  const mobile=slug==='gps' || slug==='wi-fi'
   const art=useRef<HTMLDivElement>(null)
   useEffect(()=>{
     const panel=art.current!
@@ -100,14 +102,18 @@ function Perspectives({method:{slug,planned},language}:Props) {
     </div>
     <div className="method-art" ref={art}>
       <div className="method-detail"><Photo slug={slug} scene="room"/></div>
-      <div className={'method-device '+(planned?'method-phone':'method-reader')}>
-        <div className="method-screen">
+      <div className={'method-device '+(mobile?'method-phone':'method-reader')}>
+        {mobile ? <Phone t={t} shift={{
+          person:shift.person, start:shift.start, end:shift.end, place:l(s.place),
+          verification:l(s.verification), Icon,
+          avatar:<span className="portrait method-avatar"><Photo slug={slug} scene="photo"/></span>,
+        }}/> : <div className="method-screen">
           <div className="method-screen-head">{l(s.place)}</div>
           <Icon className="method-sensor" strokeWidth={1.35}/>
           <strong>{shift.start}</strong>
           <span>{shift.person}</span>
           <div className="method-confirm"><Check/>{l(s.verification)}</div>
-        </div>
+        </div>}
       </div>
       <svg className="method-connection" viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
         <path d="M 10 18 V 54 Q 10 85 42 85 H 98" vectorEffect="non-scaling-stroke"/>
