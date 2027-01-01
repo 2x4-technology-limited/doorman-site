@@ -1,5 +1,5 @@
 import {useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react'
-import {ArrowRight, ChevronDown, Menu, X, type LucideIcon} from 'lucide-react'
+import {ArrowRight, ArrowUpRight, ChevronDown, Menu, X, type LucideIcon} from 'lucide-react'
 import {languages, languageNames, type Language, type Translate} from './locale'
 import './mobile-nav.css'
 
@@ -173,6 +173,10 @@ export function MobileNav({t,language,change,groups,faq,join,setDrawerOpen}:Prop
             </div>
           </div>)}
         <button className="mobile-nav-item mobile-nav-faq" onClick={()=>close(faq)}>{t('questions')}</button>
+        <a className="mobile-nav-item mobile-nav-visit" href="https://www.johncrm.com/"
+          target="_blank" rel="noopener noreferrer" onClick={()=>close()}>
+          {t('visitJohn')}<ArrowUpRight size={16} aria-hidden="true"/>
+        </a>
         <button className="mobile-nav-item solid" onClick={()=>close(join)}>{t('join')}<ArrowRight/></button>
       </div>
     </dialog>}

@@ -67,8 +67,8 @@
   color:#62747b; transition:color 160ms ease;
 }
 .mobile-nav-languages button[aria-pressed=true] { color:white; }
-.mobile-nav-group,.mobile-nav-faq { border-bottom:1px solid #e9eae4; }
-.mobile-nav-group>button,.mobile-nav-faq {
+.mobile-nav-group,.mobile-nav-faq,.mobile-nav-visit { border-bottom:1px solid #e9eae4; }
+.mobile-nav-group>button,.mobile-nav-faq,.mobile-nav-visit {
   display:flex; align-items:center; justify-content:space-between; width:100%; padding:16px 0;
   font-size:16px; line-height:1.4; color:var(--nav-ink);
 }
@@ -84,7 +84,8 @@
 .mobile-nav-group>div button svg { color:var(--blue); }
 .mobile-nav-group>div button:is(:hover,:focus-visible) { color:var(--blue); background:#edf3f1; }
 .mobile-nav-faq { --i:3; }
-.mobile-nav-modal .mobile-nav-drawer .solid { --i:4; --hover-tint:var(--blue); margin-top:24px; width:100%; }
+.mobile-nav-visit { --i:4; text-decoration:none; }
+.mobile-nav-modal .mobile-nav-drawer .solid { --i:5; --hover-tint:var(--blue); margin-top:24px; width:100%; }
 @media(prefers-reduced-motion:reduce) {
   .mobile-nav-drawer,.mobile-nav-backdrop,.mobile-nav-drawer .mobile-nav-item,
   .mobile-nav-languages::before,.mobile-nav-languages button,.mobile-nav-group>button svg { transition:none!important; }

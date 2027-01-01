@@ -194,15 +194,19 @@ test('animation, pause, language, resume and manual control',async({page})=>{
 test('all seven chapters are keyboard accessible and retain the example',async({page})=>{
   await go(page,'timesheet')
   await expect(page.locator('.shared-time')).toHaveText('09:00')
+  await expect(page).toHaveURL('./')
   await expect(page.locator('.minutes')).toHaveText('45 min')
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.approval-state')).toHaveText('Approved')
+  await expect(page).toHaveURL('./')
   await button(page,'Payday').click()
   await expect(page.locator('.pay-total strong')).toHaveText('22,928.25')
+  await expect(page).toHaveURL('./')
   await expect(page.locator('.pay-ot strong')).toHaveText('135.00')
   await expect(page.locator('.minutes')).toHaveText('45 min')
   await button(page,'Waitlist').click()
   await expect(page.getByRole('heading',{name:'Coming soon.'})).toBeFocused()
+  await expect(page).toHaveURL('./')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('textbox')).toBeFocused()
   const home=page.locator('.advance')
@@ -341,10 +345,13 @@ test('mobile scroll stays between chapters in either direction and keeps a reada
   await expect.poll(()=>page.evaluate(()=>scrollY/innerHeight)).toBeCloseTo(before/800,2)
 })
 
-test('scroll and mode switches respect the original link until a destination is selected',async({page})=>{
-  await go(page,'timesheet')
-  const link=page.url()
+test('incoming links work once and chapter navigation keeps the clean address',async({page})=>{
+  await go(page)
+  await page.goto('./?source=preview#timesheet')
   await expect(page.locator('.timesheet')).toBeInViewport()
+  await expect(page).toHaveURL('./?source=preview')
+  const link=page.url()
+  const entries=await page.evaluate(()=>history.length)
   await page.keyboard.press('End')
   await expect(page.getByRole('textbox')).toBeInViewport()
   await page.waitForTimeout(350)
@@ -354,14 +361,21 @@ test('scroll and mode switches respect the original link until a destination is 
   await expect(page.locator('#read-6')).toBeInViewport()
   expect(page.url()).toBe(link)
   await button(page,'Approval').click()
-  await expect(page).toHaveURL(/#approval$/)
+  await expect(page.locator('#read-3')).toBeInViewport()
+  expect(page.url()).toBe(link)
+  expect(await page.evaluate(()=>history.length)).toBe(entries)
   await page.reload()
-  await expect(page.locator('.approval-state')).toHaveText('Approved')
+  await expect(page.locator('.hero h1')).toBeInViewport()
+  await page.goto('./?source=preview#waitlist')
+  await expect(page.getByRole('textbox')).toBeInViewport()
+  expect(page.url()).toBe(link)
 })
 
 test('the mobile waitlist and final caption never cover one another',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await go(page,'payslip')
+  await expect(page.locator('.site')).toHaveAttribute('data-chapter','5')
+  await expect(page).toHaveURL('./')
   for (const p of [5.55,5.45,5.62]) {
     await page.evaluate(n=>window.scrollTo(0,n*innerHeight),p)
     if (p>=5.5) {
@@ -410,6 +424,7 @@ test('mobile language changes keep the drawer open and persist on reload',async(
   await button(page,'简体中文').click()
   await expect(selected).toHaveText('简中')
   await expect(page.getByRole('dialog',{name:'导航'})).toBeVisible()
+  await expect(page.getByRole('link',{name:'访问 johncrm.com'})).toBeVisible()
   await button(page,'关闭菜单').click()
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading',{name:'把加班时间计入薪资。'})).toBeVisible()
@@ -420,6 +435,29 @@ test('mobile language changes keep the drawer open and persist on reload',async(
   await expect(selected).toHaveText('简中')
   await button(page,'加入等候名单').click()
   await expect(page.getByRole('textbox')).toBeInViewport()
+  await expect(page).toHaveURL('./')
+})
+
+test('Visit johncrm.com opens in a new tab without losing the current chapter',async({page,context})=>{
+  await page.setViewportSize({width:390,height:844})
+  await context.route('https://www.johncrm.com/',route=>route.fulfill({
+    contentType:'text/html',body:'<title>JOHN CRM</title>'
+  }))
+  await go(page)
+  await button(page,'Payroll').click()
+  await expect(page.locator('.pay-sheet')).toBeInViewport()
+  await button(page,'Open menu').click()
+  const link=page.getByRole('link',{name:'Visit johncrm.com',exact:true})
+  await expect(link).toHaveAttribute('href','https://www.johncrm.com/')
+  const tab=context.waitForEvent('page')
+  await link.click()
+  const john=await tab
+  await expect(john).toHaveURL('https://www.johncrm.com/')
+  expect(await john.evaluate(()=>window.opener===null)).toBe(true)
+  await john.close()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.locator('.site')).toHaveAttribute('data-chapter','4')
+  await expect(page).toHaveURL('./')
 })
 
 test('the drawer keeps keyboard focus and hands off to a chapter or the FAQ',async({page})=>{
@@ -445,8 +483,8 @@ test('the drawer keeps keyboard focus and hands off to a chapter or the FAQ',asy
   await expect(features).toHaveAttribute('aria-expanded','true')
   await button(page,'Approvals').click()
   await expect(drawer).toBeHidden()
-  await expect(page).toHaveURL(/#approval$/)
   await expect(page.locator('.approval-state')).toHaveText('Approved')
+  await expect(page).toHaveURL('./')
   await open.click()
   await button(page,'FAQ').click()
   await expect(drawer).toBeHidden()
@@ -502,8 +540,8 @@ test('reduced motion disables drawer transitions and switching to desktop releas
   await expect(panel).toBeHidden()
   await button(page,'Features').click()
   await button(page,'Payslips').click()
-  await expect(page).toHaveURL(/#payslip$/)
   await expect(page.locator('.pay-total strong')).toHaveText('22,928.25')
+  await expect(page).toHaveURL('./')
 })
 
 test('touch playback keeps its place during rotation and language changes',async({browser,browserName,baseURL})=>{
@@ -524,6 +562,7 @@ test('touch playback keeps its place during rotation and language changes',async
     await button(page,'Open menu').tap()
     await button(page,'繁體中文').tap()
     await expect(button(page,'繁體中文')).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByRole('link',{name:'瀏覽 johncrm.com'})).toBeVisible()
     await button(page,'關閉選單').tap()
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page.locator('.site')).toHaveAttribute('data-playback','paused')

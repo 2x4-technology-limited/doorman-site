@@ -29,10 +29,6 @@ function chatLocksScroll() {
   return document.body.style.position==='fixed' && !!document.querySelector('[data-johncrm-chat][data-lenis-prevent]')
 }
 
-function saveChapter(n:number) {
-  const hash = n===0 ? '' : '#'+chapterIds[n]
-  if (location.hash !== hash) history.replaceState(history.state,'',location.pathname+location.search+hash)
-}
 function focusWaitlist() {
   requestAnimationFrame(()=>document.getElementById('launch-title')?.focus({preventScroll:true}))
 }
@@ -126,10 +122,9 @@ export function useTour() {
     requestAnimationFrame(()=>document.getElementById('pause')?.focus({preventScroll:true}))
   },[run,stop])
 
-  const go = useCallback((n:number, instant=false, saveHash=true) => {
+  const go = useCallback((n:number, instant=false) => {
     const to = clamp(n,0,END)
     stop()
-    if (saveHash) saveChapter(to)
     if (reading) {
       const el = document.getElementById('read-' + to)
       el?.scrollIntoView({behavior:'instant',block:'start'})
@@ -167,18 +162,20 @@ export function useTour() {
 
   useEffect(() => { if (reduced) setReading(true) }, [reduced])
   useLayoutEffect(() => {
-    // Follow incoming chapter links, independently of the visitor's scroll position.
     const restoration = history.scrollRestoration
     history.scrollRestoration = 'manual'
     const mobile = matchMedia(mobileTour)
     const byHash = () => {
-      const target = modeChapter.current ?? chapterIds.indexOf(location.hash.slice(1))
+      // Honor old chapter links once. Navigation within the tour never writes a hash.
+      const linked = chapterIds.indexOf(location.hash.slice(1))
+      const target = modeChapter.current ?? linked
       modeChapter.current = null
       if (target === -1) return
+      if (linked !== -1) history.replaceState(history.state,'',location.pathname+location.search)
       // A queued resize must not restore the old chapter after navigation.
       cancelAnimationFrame(resizeFrame)
       resizeFrame = 0
-      go(target,true,false)
+      go(target,true)
       last = position()
     }
     let measureFrame = 0
@@ -194,8 +191,7 @@ export function useTour() {
         if (mobile.matches || held || program.current || drawerOpen.current || document.hidden || chatLocksScroll() || document.querySelector('dialog[open]')) return
         const here = position()
         const target = restingChapter(here,direction)
-        // Desktop snapping is part of a scroll, not a chapter link selection.
-        if (Math.abs(here-target)>.003) go(target,false,false)
+        if (Math.abs(here-target)>.003) go(target)
       },260)
     }
     const readPosition = () => {

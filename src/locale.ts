@@ -26,6 +26,7 @@ const messages = {
   features: ['Features', '功能', '功能'],
   how: ['How it works', '運作方式', '工作流程'],
   questions: ['FAQ', '常見問題', '常见问题'],
+  visitJohn: ['Visit johncrm.com', '瀏覽 johncrm.com', '访问 johncrm.com'],
   language: ['Language', '語言', '语言'],
   footer: ['John CRM links', 'John CRM 連結', 'John CRM 链接'],
   refer: ['Refer John', '推薦 John', '推荐 John'],
