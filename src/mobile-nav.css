@@ -79,7 +79,7 @@
 @keyframes mobile-nav-enter { from { opacity:0; transform:translateY(7px); } }
 .mobile-nav-group>div :is(button,a) {
   display:flex; align-items:center; width:100%; gap:12px; padding:12px 8px;
-  border-radius:9px; font-size:14px; line-height:1.4; font-weight:400;
+  border-radius:9px; font-size:14px; line-height:1.4; font-weight:400; color:var(--ink);
 }
 .mobile-nav-group>div svg { color:var(--blue); flex-shrink:0; }
 .mobile-nav-group>div :is(a,button):is(:hover,:focus-visible,[aria-current=page]) { color:var(--blue); background:#edf3f1; }
